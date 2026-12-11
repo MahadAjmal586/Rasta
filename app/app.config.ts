@@ -22,6 +22,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     permissions: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'POST_NOTIFICATIONS'],
   },
   web: { ...config.web, bundler: 'metro', output: 'single' },
+  // GitHub Pages serves the site under /<repo>/; the deploy workflow sets EXPO_BASE_URL=/Rasta. Empty locally.
+  experiments: { ...config.experiments, baseUrl: process.env.EXPO_BASE_URL ?? '' },
   plugins: [
     ...(config.plugins ?? []),
     [
