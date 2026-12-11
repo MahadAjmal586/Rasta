@@ -1,0 +1,33 @@
+# secrets
+.env
+*.env.local
+app/.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+backend/*.db
+
+# node / expo
+node_modules/
+app/.expo/
+app/dist/
+app/web-build/
+app/android/
+app/ios/
+
+# editors
+.idea/
+.DS_Store
+.android-env/
+
+# cloud credentials: never commit
+api_a/
+*service-account*.json
+gdp-event-*.json
+*.keystore
+!app/android/app/debug.keystore

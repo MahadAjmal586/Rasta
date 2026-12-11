@@ -1,0 +1,23 @@
+# Render Blueprint: free web service for the Raasta backend (no Docker needed).
+# Render dashboard -> New -> Blueprint -> pick this repo. You'll be asked for the two secret values.
+services:
+  - type: web
+    name: raasta-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -e .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: DATABASE_URL # free Postgres connection string from neon.tech (Render's free disk is wiped on restart)
+        sync: false
+      - key: GEMINI_API_KEY # from aistudio.google.com/apikey
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: ENABLE_SCHEDULER
+        value: "true"

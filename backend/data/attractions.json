@@ -1,0 +1,292 @@
+{
+  "places": [
+    {
+      "id": "osm-n13749742203",
+      "name": "Faisal Mosque",
+      "category": "attraction",
+      "tags": [
+        "religious",
+        "history"
+      ],
+      "visit_min": 75,
+      "lat": 33.729985,
+      "lng": 73.038035,
+      "address": "Faisal Mosque, فیصل مسجد روڈ, Dhok Jewan, زون ۳, وفاقی دارالحکومت اسلام آباد, 44220, پاکستان"
+    },
+    {
+      "id": "osm-n13749742207",
+      "name": "Pakistan Monument",
+      "category": "attraction",
+      "tags": [
+        "history",
+        "culture"
+      ],
+      "visit_min": 75,
+      "lat": 33.693189,
+      "lng": 73.068598,
+      "address": "Pakistan Monument, سرینگر ہائی وے, زون ۳, وفاقی دارالحکومت اسلام آباد, 04404, پاکستان"
+    },
+    {
+      "id": "osm-w721588453",
+      "name": "Daman-e-Koh",
+      "category": "attraction",
+      "tags": [
+        "nature"
+      ],
+      "visit_min": 60,
+      "lat": 33.739285,
+      "lng": 73.05561,
+      "address": "Daman-e-Koh, Trail 2, Dhok Jewan, بھیری گاؤں, زون ۳, وفاقی دارالحکومت اسلام آباد, 44010, پاکستان"
+    },
+    {
+      "id": "osm-n14072371325",
+      "name": "Pir Sohawa",
+      "category": "attraction",
+      "tags": [
+        "nature",
+        "food"
+      ],
+      "visit_min": 90,
+      "lat": 33.652967,
+      "lng": 73.179788,
+      "address": "Pir Sohawa, زون ۴, وفاقی دارالحکومت اسلام آباد, 45550, پاکستان"
+    },
+    {
+      "id": "osm-w1498996216",
+      "name": "Saidpur Village",
+      "category": "attraction",
+      "tags": [
+        "culture",
+        "food",
+        "history"
+      ],
+      "visit_min": 75,
+      "lat": 33.754157,
+      "lng": 73.069938,
+      "address": "Saidpur village to Trail 5C, Chak Ogāh, بھیری گاؤں, زون ۳, وفاقی دارالحکومت اسلام آباد, 44010, پاکستان"
+    },
+    {
+      "id": "osm-w264603396",
+      "name": "Lake View Park (Rawal Lake)",
+      "category": "attraction",
+      "tags": [
+        "nature",
+        "family"
+      ],
+      "visit_min": 90,
+      "lat": 33.716427,
+      "lng": 73.129198,
+      "address": "Lake View Park, مل پور, زون ۳, وفاقی دارالحکومت اسلام آباد, پاکستان"
+    },
+    {
+      "id": "osm-w472383520",
+      "name": "Centaurus Mall",
+      "category": "attraction",
+      "tags": [
+        "shopping",
+        "family"
+      ],
+      "visit_min": 90,
+      "lat": 33.707894,
+      "lng": 73.049867,
+      "address": "The Centaurus Mall, Street 61, F-8/4, جی-8/3, اسلام آباد, زون 1, وفاقی دارالحکومت اسلام آباد, 44000, پاکستان"
+    },
+    {
+      "id": "osm-n2944484963",
+      "name": "Raja Bazaar",
+      "category": "attraction",
+      "tags": [
+        "shopping",
+        "culture"
+      ],
+      "visit_min": 90,
+      "lat": 33.612309,
+      "lng": 73.05634,
+      "address": "Raja Bazaar, گوالمنڈی, پرانا شہر, بلدیہ عظمی راولپنڈی, تحصیل راولپنڈی شہر, ضلع راولپنڈی, راولپنڈی ڈویژن, پنجاب, 23451, پ"
+    },
+    {
+      "id": "osm-n4531602790",
+      "name": "Ayub National Park",
+      "category": "attraction",
+      "tags": [
+        "family",
+        "nature"
+      ],
+      "visit_min": 90,
+      "lat": 33.570632,
+      "lng": 73.085668,
+      "address": "Food station ayub park, 10, National Park Road, عسکری 1, چکلالہ کینٹ, تحصیل راولپنڈی شہر, ضلع راولپنڈی, راولپنڈی ڈویژن, "
+    },
+    {
+      "id": "osm-w262892314",
+      "name": "Fatima Jinnah Park (F-9)",
+      "category": "attraction",
+      "tags": [
+        "nature",
+        "family"
+      ],
+      "visit_min": 60,
+      "lat": 33.708148,
+      "lng": 73.028511,
+      "address": "Fatima Jinnah Park, Agha Shahi (9th) Avenue, جی-9/4, اسلام آباد, زون 1, وفاقی دارالحکومت اسلام آباد, 44000, پاکستان"
+    },
+    {
+      "id": "osm-n12731754767",
+      "name": "Bari Imam Shrine",
+      "category": "attraction",
+      "tags": [
+        "religious"
+      ],
+      "visit_min": 45,
+      "lat": 33.743403,
+      "lng": 73.109381,
+      "address": "Bari Imam, Nurpur Road, ڈپلومیٹک انکلیو, نور پورشاہاں, زون 1, وفاقی دارالحکومت اسلام آباد, 44000, پاکستان"
+    },
+    {
+      "id": "osm-n277500673",
+      "name": "Pakistan Museum of Natural History",
+      "category": "attraction",
+      "tags": [
+        "culture",
+        "family"
+      ],
+      "visit_min": 60,
+      "lat": 33.686528,
+      "lng": 73.076112,
+      "address": "Pakistan Museum of Natural History, Sarwar Road, زون ۳, وفاقی دارالحکومت اسلام آباد, 04404, پاکستان"
+    },
+    {
+      "id": "osm-w8083926",
+      "name": "Jinnah Super Market",
+      "category": "attraction",
+      "tags": [
+        "shopping",
+        "food"
+      ],
+      "visit_min": 60,
+      "lat": 33.72047,
+      "lng": 73.056311,
+      "address": "Jinnah Super Market, ایف-7, اسلام آباد, زون 1, وفاقی دارالحکومت اسلام آباد, 44000, پاکستان"
+    },
+    {
+      "id": "osm-w22337746",
+      "name": "Kohsar Market",
+      "category": "attraction",
+      "tags": [
+        "food",
+        "shopping"
+      ],
+      "visit_min": 60,
+      "lat": 33.735647,
+      "lng": 73.078298,
+      "address": "Kohsar Market, ایف-6, بلیو ایریا, زون 1, وفاقی دارالحکومت اسلام آباد, پاکستان"
+    },
+    {
+      "id": "osm-w739621410",
+      "name": "Pakistan Army Museum",
+      "category": "attraction",
+      "tags": [
+        "history"
+      ],
+      "visit_min": 75,
+      "lat": 33.586586,
+      "lng": 73.0543,
+      "address": "Army Museum, Iftikhar Janjua Road (Napier Road), کامران چوک, راولپنڈی, صدر, تحصیل راولپنڈی شہر, ضلع راولپنڈی, راولپنڈی ڈ"
+    },
+    {
+      "id": "osm-w1316985407",
+      "name": "Taxila Museum",
+      "category": "attraction",
+      "tags": [
+        "history",
+        "culture"
+      ],
+      "visit_min": 120,
+      "lat": 33.74622,
+      "lng": 72.818938,
+      "address": "Taxila Museum, Shahpur Road, ٹیکسلا, تحصیل ٹیکسلا, ضلع راولپنڈی, راولپنڈی ڈویژن, پنجاب, 47080, پاکستان"
+    },
+    {
+      "id": "osm-n8572381017",
+      "name": "Saddar Bazaar",
+      "category": "attraction",
+      "tags": [
+        "shopping",
+        "food"
+      ],
+      "visit_min": 60,
+      "lat": 33.605503,
+      "lng": 73.054333,
+      "address": "IQBAL Metal Store, Al Fazal Plaza, Jinnah Road Rawalpindi, City Saddar Road, Raja Bazaar, گوالمنڈی, پرانا شہر, بلدیہ عظم"
+    },
+    {
+      "id": "osm-n1728060038",
+      "name": "Savour Foods (Blue Area)",
+      "category": "restaurant",
+      "tags": [
+        "food",
+        "budget"
+      ],
+      "visit_min": 60,
+      "lat": 33.713189,
+      "lng": 73.063979,
+      "address": "Savour Foods, PTE Expert road, Blue Area, جی-7, اسلام آباد, زون 1, وفاقی دارالحکومت اسلام آباد, 44000, پاکستان"
+    },
+    {
+      "id": "osm-w556801698",
+      "name": "Des Pardes (Saidpur)",
+      "category": "restaurant",
+      "tags": [
+        "food"
+      ],
+      "visit_min": 75,
+      "lat": 33.74427,
+      "lng": 73.067795,
+      "address": "Des Pardes, اسٹریٹ 85, سید پور, زون ۳, وفاقی دارالحکومت اسلام آباد, 44010, پاکستان"
+    },
+    {
+      "id": "osm-n4964243462",
+      "name": "Kabul Restaurant",
+      "category": "restaurant",
+      "tags": [
+        "food",
+        "budget"
+      ],
+      "visit_min": 60,
+      "lat": 33.721162,
+      "lng": 73.056159,
+      "address": "Kabul Restaurant, کالج روڈ, F-7/2, ایف-7, اسلام آباد, زون 1, وفاقی دارالحکومت اسلام آباد, 44000, پاکستان"
+    },
+    {
+      "id": "osm-lokvirsa",
+      "name": "Lok Virsa Museum",
+      "category": "attraction",
+      "tags": [
+        "culture",
+        "history"
+      ],
+      "visit_min": 90,
+      "lat": 33.688559,
+      "lng": 73.072634,
+      "address": "Garden Avenue, Shakarparian, Islamabad"
+    },
+    {
+      "id": "osm-shakarparian",
+      "name": "Shakarparian",
+      "category": "attraction",
+      "tags": [
+        "nature",
+        "family"
+      ],
+      "visit_min": 60,
+      "lat": 33.6903156,
+      "lng": 73.0882167,
+      "address": "Shakarparian, Islamabad"
+    }
+  ],
+  "unresolved": [
+    "Golra Sharif",
+    "Chaaye Khana Islamabad",
+    "Savour Foods Rawalpindi"
+  ]
+}

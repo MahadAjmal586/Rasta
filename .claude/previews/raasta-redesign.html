@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raasta redesign: transit signage</title>
+<style>
+  /* Direction: Metrobus wayfinding signage. Flat surfaces, 1px rules, square line bullets,
+     tabular numbers, bilingual names. No floating cards, no soft shadows, no pills. */
+  :root {
+    --paper: #F4F2EC;      /* app background: neutral paper, not yellow cream */
+    --surface: #FFFFFF;
+    --ink: #16201B;        /* text and the signage bar */
+    --ink-2: #4A5650;      /* secondary text */
+    --rule: #D9D5CA;       /* 1px dividers */
+    --green: #1E5A3A;      /* brand: primary actions, active tab */
+    --red: #D32F2F; --orange: #F57C00; --lgreen: #388E3C; --blue: #1976D2; --ebus: #00897B;
+    --high: #C0392B; --medium: #C7811A; --low: #3F6E96;
+    --r: 4px;
+    font-family: -apple-system, "Roboto", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .num { font-variant-numeric: tabular-nums; }
+  .ur { font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif; direction: rtl; }
+
+  /* ---------- top signage bar ---------- */
+  #topbar { background: var(--ink); color: #fff; padding: 44px 16px 0; }
+  #topbar .brandrow { display: flex; align-items: baseline; justify-content: space-between; }
+  #wordmark { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  #wordmark-ur { font-size: 17px; opacity: .75; }
+  #where { margin-top: 0; display: flex; align-items: center; gap: 10px; background: #fff; color: var(--ink-2);
+           border-radius: var(--r); padding: 11px 12px; font-size: 15px; }
+  #where svg { flex: none; }
+  #lines { display: flex; gap: 0; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+  .linetab { display: flex; align-items: center; gap: 6px; padding: 10px 12px 11px; font-size: 13px; font-weight: 600;
+             color: rgba(255,255,255,.7); border-bottom: 3px solid transparent; white-space: nowrap; cursor: pointer; }
+  .linetab.on { color: #fff; border-bottom-color: #fff; }
+  .bullet { width: 18px; height: 18px; border-radius: 3px; display: inline-grid; place-items: center;
+            font-size: 11px; font-weight: 800; color: #fff; flex: none; }
+
+  /* ---------- screens ---------- */
+  .screen { flex: 1; display: none; position: relative; overflow: hidden; }
+  .screen.on { display: flex; flex-direction: column; }
+
+  /* map */
+  #map { position: absolute; inset: 0; background: #ECEAE2; }
+  #map svg { width: 100%; height: 100%; }
+  #locate { position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; background: var(--surface);
+            border: 1px solid var(--rule); border-radius: var(--r); display: grid; place-items: center; }
+  #legend { position: absolute; left: 12px; top: 12px; background: var(--surface); border: 1px solid var(--rule);
+            border-radius: var(--r); padding: 6px 8px; font-size: 11px; color: var(--ink-2); display: flex; gap: 10px; align-items: center; }
+  #legend i { display: inline-block; width: 18px; border-top: 3px solid var(--ink-2); vertical-align: middle; margin-right: 4px; }
+  #legend i.dash { border-top-style: dashed; }
+
+  /* station sheet: flush to the edges, like a platform sign */
+  #station { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--rule); }
+  #station .sign { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; border-top: 6px solid var(--red); }
+  #station .names { flex: 1; min-width: 0; }
+  #station h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.1; }
+  #station .names .ur { font-size: 16px; color: var(--ink-2); text-align: left; direction: rtl; margin-top: 2px; }
+  #station .close { width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink-2); }
+  .svc { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--rule); }
+  .svc .name { font-size: 15px; font-weight: 600; }
+  .svc .meta { font-size: 13px; color: var(--ink-2); margin-top: 1px; }
+  .svc .next { text-align: right; }
+  .svc .next b { font-size: 20px; font-weight: 800; display: block; line-height: 1; }
+  .svc .next span { font-size: 11px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .5px; }
+  .tag-unconf { font-size: 11px; color: var(--medium); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+  #station .actions { display: flex; border-top: 1px solid var(--rule); }
+  .btn { flex: 1; padding: 14px; font-size: 15px; font-weight: 700; text-align: center; border: 0; background: none; color: var(--green); cursor: pointer; }
+  .btn.primary { background: var(--green); color: #fff; }
+
+  /* alerts */
+  #alerts { overflow-y: auto; background: var(--paper); padding-top: 44px; /* status bar */ }
+  .sechead { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 16px 8px; }
+  .sechead h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .sechead .upd { font-size: 12px; color: var(--ink-2); }
+  .filters { display: flex; gap: 0; margin: 0 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); }
+  .filters button { flex: 1; border: 0; background: none; padding: 9px 0; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .filters button + button { border-left: 1px solid var(--rule); }
+  .filters button.on { background: var(--ink); color: #fff; }
+  .list { margin-top: 14px; background: var(--surface); border-top: 1px solid var(--rule); }
+  .alert { display: grid; grid-template-columns: 4px 1fr; border-bottom: 1px solid var(--rule); }
+  .alert .sev { background: var(--high); }
+  .alert.medium .sev { background: var(--medium); }
+  .alert.low .sev { background: var(--low); }
+  .alert .body { padding: 12px 16px 10px 12px; }
+  .alert .kicker { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--high); }
+  .alert.medium .kicker { color: var(--medium); }
+  .alert.low .kicker { color: var(--low); }
+  .alert .kicker .age { color: var(--ink-2); font-weight: 600; }
+  .alert h3 { font-size: 16px; font-weight: 700; margin-top: 3px; line-height: 1.3; }
+  .alert p { font-size: 14px; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
+  .alert .foot { display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 13px; }
+  .alert .src { color: var(--ink-2); }
+  .alert .foot .spacer { flex: 1; }
+  .alert .vote { border: 0; background: none; font-size: 13px; font-weight: 700; color: var(--green); cursor: pointer; padding: 4px 0; }
+  .alert .vote.muted { color: var(--ink-2); }
+  #report { margin: 16px; width: calc(100% - 32px); }
+  .btn.outline { border: 1.5px solid var(--green); border-radius: var(--r); }
+
+  /* ---------- tab bar ---------- */
+  #tabbar { display: flex; background: var(--surface); border-top: 1px solid var(--rule); padding-bottom: 20px; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 6px;
+         font-size: 11px; font-weight: 600; color: var(--ink-2); border-top: 3px solid transparent; margin-top: -1px; cursor: pointer; position: relative; }
+  .tab.on { color: var(--green); border-top-color: var(--green); }
+  .tab .count { position: absolute; top: 4px; left: calc(50% + 6px); background: var(--high); color: #fff; font-size: 10px;
+                font-weight: 800; min-width: 16px; height: 16px; border-radius: 2px; display: grid; place-items: center; padding: 0 3px; }
+
+  /* ---------- shared form pieces (Route, Trip, Offline) ---------- */
+  .page { overflow-y: auto; background: var(--paper); padding-top: 44px; padding-bottom: 24px; }
+  .page .lede { font-size: 14px; color: var(--ink-2); padding: 0 16px 12px; line-height: 1.4; }
+  .block { background: var(--surface); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 12px; }
+  .field { display: grid; grid-template-columns: 52px 1fr; align-items: center; border-bottom: 1px solid var(--rule); min-height: 48px; }
+  .field:last-child { border-bottom: 0; }
+  .field label { font-size: 11px; font-weight: 800; letter-spacing: .6px; color: var(--ink-2); padding-left: 16px; text-transform: uppercase; }
+  .field input { border: 0; outline: 0; font: inherit; font-size: 16px; padding: 12px 16px 12px 0; background: none; color: var(--ink); width: 100%; }
+  .seg { display: flex; margin: 12px 16px 0; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); }
+  .seg button { flex: 1; border: 0; background: none; padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .cta { display: block; margin: 12px 16px 0; width: calc(100% - 32px); border-radius: var(--r); }
+  .label { font-size: 11px; font-weight: 800; letter-spacing: .6px; color: var(--ink-2); text-transform: uppercase; padding: 18px 16px 6px; }
+  .notice { margin: 12px 16px 0; padding: 10px 12px; border-left: 4px solid var(--medium); background: #FBF1DE; font-size: 14px; line-height: 1.4; }
+  .notice.bad { border-left-color: var(--high); background: #F7E2DD; }
+  .notice.ok { border-left-color: var(--green); background: #E3EEE6; }
+
+  /* route results */
+  .opt { display: grid; grid-template-columns: 1fr auto; padding: 12px 16px; border-bottom: 1px solid var(--rule); gap: 2px 10px; cursor: pointer; }
+  .opt:last-child { border-bottom: 0; }
+  .opt.best { box-shadow: inset 4px 0 0 var(--green); }
+  .opt .t { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+  .opt .d { font-size: 14px; color: var(--ink-2); align-self: center; text-align: right; }
+  .opt .via { grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); }
+  .opt .flag { grid-column: 1 / -1; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--green); }
+  .opt .flag.bad { color: var(--high); }
+  /* transit legs drawn like a line diagram */
+  .legs { padding: 6px 16px 10px; }
+  .leg { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; position: relative; padding: 8px 0; }
+  .leg .rail { position: absolute; left: 8px; top: 30px; bottom: -8px; width: 6px; border-radius: 1px; }
+  .leg.walk .rail { width: 0; left: 10px; border-left: 2px dotted var(--ink-2); }
+  .leg:last-child .rail { display: none; }
+  .leg .what { font-size: 15px; font-weight: 600; }
+  .leg .sub { font-size: 13px; color: var(--ink-2); margin-top: 1px; }
+  .leg .mins { font-size: 14px; font-weight: 700; }
+  .walkicon { width: 18px; height: 18px; border: 2px solid var(--ink-2); border-radius: 3px; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: var(--ink-2); }
+
+  /* trip */
+  .dates { display: grid; grid-template-columns: 1fr 1fr; }
+  .date { padding: 10px 16px; }
+  .date + .date { border-left: 1px solid var(--rule); }
+  .date .k { font-size: 11px; font-weight: 800; letter-spacing: .6px; color: var(--ink-2); text-transform: uppercase; }
+  .date .v { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; font-size: 17px; font-weight: 700; }
+  .date .v button { width: 30px; height: 30px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--paper); font-size: 16px; cursor: pointer; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; }
+  .check { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-size: 15px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+  .check:nth-child(odd) { border-right: 1px solid var(--rule); }
+  .box { width: 18px; height: 18px; border: 2px solid var(--ink-2); border-radius: 3px; flex: none; display: grid; place-items: center; }
+  .check.on .box { background: var(--green); border-color: var(--green); }
+  .check.on .box::after { content: ""; width: 8px; height: 4px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .day { margin-top: 16px; }
+  .dayhead { display: flex; justify-content: space-between; align-items: baseline; padding: 0 16px 6px; }
+  .dayhead h3 { font-size: 18px; font-weight: 800; }
+  .dayhead span { font-size: 13px; color: var(--ink-2); }
+  .stop { display: grid; grid-template-columns: 48px 1fr; padding: 10px 16px; border-bottom: 1px solid var(--rule); gap: 10px; }
+  .stop:last-child { border-bottom: 0; }
+  .stop .time { font-size: 13px; font-weight: 700; color: var(--ink-2); padding-top: 2px; }
+  .stop .n { font-size: 15px; font-weight: 700; }
+  .stop .why { font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+  .stop.food .n::before { content: "FOOD  "; font-size: 10px; letter-spacing: .6px; color: var(--orange); font-weight: 800; }
+
+  /* offline */
+  .layer { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+  .layer:last-child { border-bottom: 0; }
+  .layer .n { font-size: 15px; font-weight: 600; }
+  .layer .h { font-size: 12px; color: var(--ink-2); margin-top: 1px; }
+  .layer .mb { font-size: 13px; color: var(--ink-2); }
+  .layer.on .box { background: var(--green); border-color: var(--green); }
+  .layer.on .box::after { content: ""; width: 8px; height: 4px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .total { display: flex; justify-content: space-between; padding: 12px 16px 0; font-size: 14px; }
+  .credit { font-size: 11px; color: var(--ink-2); text-align: center; margin-top: 14px; }
+
+  /* ask / chat */
+  #screen-ask { background: var(--paper); }
+  .askhead { padding: 44px 16px 10px; background: var(--surface); border-bottom: 1px solid var(--rule); display: flex; align-items: baseline; justify-content: space-between; }
+  .askhead h1 { font-size: 20px; font-weight: 800; }
+  .askhead span { font-size: 12px; color: var(--ink-2); }
+  .thread { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 86%; font-size: 15px; line-height: 1.45; }
+  .msg.me { align-self: flex-end; background: var(--ink); color: #fff; padding: 9px 12px; border-radius: var(--r); }
+  .msg.bot { align-self: flex-start; padding-left: 12px; border-left: 3px solid var(--green); }
+  .msg.bot .src { font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+  .msg.bot ol { margin: 6px 0 0 18px; }
+  .suggest { display: flex; flex-direction: column; border-top: 1px solid var(--rule); background: var(--surface); }
+  .suggest button { text-align: left; border: 0; border-bottom: 1px solid var(--rule); background: none; padding: 11px 16px; font: inherit; font-size: 14px; color: var(--green); font-weight: 600; cursor: pointer; }
+  .composer { display: flex; gap: 8px; padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--rule); }
+  .composer input { flex: 1; border: 1px solid var(--rule); border-radius: var(--r); padding: 11px 12px; font: inherit; font-size: 15px; outline: 0; background: var(--paper); }
+  .composer button { border: 0; background: var(--green); color: #fff; border-radius: var(--r); padding: 0 16px; font-weight: 700; font-size: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div id="where" role="button" aria-label="Ask or search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A5650" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span>Kahan jana hai? Where to?</span>
+  </div>
+  <nav id="lines" aria-label="Filter lines">
+    <div class="linetab on" data-f="all">All</div>
+    <div class="linetab" data-f="red"><span class="bullet" style="background:var(--red)">R</span>Red</div>
+    <div class="linetab" data-f="orange"><span class="bullet" style="background:var(--orange)">O</span>Orange</div>
+    <div class="linetab" data-f="green"><span class="bullet" style="background:var(--lgreen)">G</span>Green</div>
+    <div class="linetab" data-f="blue"><span class="bullet" style="background:var(--blue)">B</span>Blue</div>
+    <div class="linetab" data-f="ebus"><span class="bullet" style="background:var(--ebus)">E</span>E-bus</div>
+  </nav>
+</header>
+
+<!-- MAP SCREEN -->
+<main id="screen-map" class="screen on">
+  <div id="map">
+    <svg viewBox="0 0 393 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="393" height="560" fill="#ECEAE2"/>
+      <path d="M0 120 C120 100 220 60 393 40" stroke="#C9D8C2" stroke-width="40" fill="none" opacity=".6"/>
+      <g stroke="#FFFFFF" stroke-width="5" fill="none">
+        <path d="M0 300 L393 140"/><path d="M60 0 L300 560"/><path d="M0 420 L393 330"/><path d="M200 0 L120 560"/>
+      </g>
+      <g stroke="#E3DFD3" stroke-width="2" fill="none">
+        <path d="M0 200 L393 60"/><path d="M0 360 L393 230"/><path d="M120 0 L360 560"/>
+      </g>
+      <path d="M40 330 L150 250 L190 205 L240 150 L290 110" stroke="#F57C00" stroke-width="5" fill="none"/>
+      <path d="M190 205 L260 300" stroke="#1976D2" stroke-width="5" stroke-dasharray="10 7" fill="none"/>
+      <path d="M150 250 L300 70" stroke="#388E3C" stroke-width="4" stroke-dasharray="10 7" fill="none"/>
+      <path d="M300 90 L255 120 L205 150 L175 190 L200 245 L230 290 L258 300 L240 380 L222 450 L205 520" stroke="#D32F2F" stroke-width="6" fill="none"/>
+      <path d="M110 380 L210 450 L330 470" stroke="#00897B" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+      <g fill="#fff" stroke="#16201B" stroke-width="2">
+        <circle cx="300" cy="90" r="4"/><circle cx="255" cy="120" r="4"/><circle cx="205" cy="150" r="4"/>
+        <circle cx="175" cy="190" r="4"/><circle cx="200" cy="245" r="4"/><circle cx="230" cy="290" r="4"/>
+        <circle cx="240" cy="380" r="4"/><circle cx="222" cy="450" r="4"/><circle cx="150" cy="250" r="4"/><circle cx="40" cy="330" r="4"/>
+      </g>
+      <circle cx="258" cy="300" r="8" fill="#16201B"/><circle cx="258" cy="300" r="3.5" fill="#fff"/>
+      <g font-family="-apple-system, Roboto, sans-serif" font-size="11" fill="#4A5650" font-weight="600">
+        <text x="190" y="140">Blue Area</text><text x="268" y="296">Faizabad</text><text x="160" y="470">Saddar</text>
+        <text x="60" y="345">Peshawar Morr</text>
+      </g>
+      <g transform="translate(300 330)">
+        <circle r="26" fill="#C0392B" opacity=".14"/><rect x="-9" y="-9" width="18" height="18" rx="2" fill="#C0392B"/>
+        <text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="sans-serif">!</text>
+      </g>
+    </svg>
+  </div>
+  <div id="legend"><span><i></i>Confirmed</span><span><i class="dash"></i>Unconfirmed</span></div>
+  <button id="locate" aria-label="Show my location">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E5A3A" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+  </button>
+
+  <section id="station" aria-label="Station">
+    <div class="sign">
+      <div class="names">
+        <h2>Faizabad</h2>
+        <div class="ur">فیض آباد</div>
+      </div>
+      <button class="close" aria-label="Close" style="border:0;background:none">
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="svc">
+      <span class="bullet" style="background:var(--red)">R</span>
+      <div><div class="name">Red Line</div><div class="meta num">06:00–22:00 · Saddar ⇄ Pak Secretariat</div></div>
+      <div class="next num"><b>~5</b><span>min</span></div>
+    </div>
+    <div class="svc">
+      <span class="bullet" style="background:var(--blue)">B</span>
+      <div><div class="name">Blue Line</div><div class="meta">Hours: check operator · <span class="tag-unconf">Unconfirmed</span></div></div>
+      <div class="next num"><b>~10</b><span>min</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn">Save stop</button>
+      <button class="btn primary">Directions from here</button>
+    </div>
+  </section>
+</main>
+
+<!-- ALERTS SCREEN -->
+<main id="screen-alerts" class="screen">
+  <div id="alerts">
+    <div class="sechead">
+      <h1>Road alerts</h1>
+      <span class="upd num">Updated 14:32</span>
+    </div>
+    <div class="filters">
+      <button class="on">Confirmed</button>
+      <button>All reports</button>
+      <button>Near me</button>
+    </div>
+    <div class="list">
+      <article class="alert high">
+        <div class="sev"></div>
+        <div class="body">
+          <div class="kicker"><span>High · Closure</span><span class="age num">12 min</span></div>
+          <h3>Containers at Faizabad, Murree Road closed</h3>
+          <p>Both directions blocked towards Rawalpindi. Use IJP Road or Expressway.</p>
+          <div class="foot">
+            <span class="src">Dawn · 7 reports</span><span class="spacer"></span>
+            <button class="vote">Still there 12</button><button class="vote muted">Cleared 1</button>
+          </div>
+        </div>
+      </article>
+      <article class="alert medium">
+        <div class="sev"></div>
+        <div class="body">
+          <div class="kicker"><span>Medium · VIP movement</span><span class="age num">40 min</span></div>
+          <h3>Constitution Avenue, short closures expected</h3>
+          <p>Traffic held at Serena Chowk for convoys until about 16:00.</p>
+          <div class="foot">
+            <span class="src">ITP Instagram</span><span class="spacer"></span>
+            <button class="vote">Still there 4</button><button class="vote muted">Cleared 0</button>
+          </div>
+        </div>
+      </article>
+      <article class="alert low">
+        <div class="sev"></div>
+        <div class="body">
+          <div class="kicker"><span>Low · Construction</span><span class="age num">3 h</span></div>
+          <h3>One lane shut on Double Road near Shamsabad</h3>
+          <div class="foot">
+            <span class="src">Crowd report</span><span class="spacer"></span>
+            <button class="vote">Still there 2</button><button class="vote muted">Cleared 0</button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <button id="report" class="btn outline">Report a blockage</button>
+  </div>
+</main>
+
+<!-- ROUTE SCREEN -->
+<main id="screen-route" class="screen">
+  <div class="page">
+    <div class="sechead" style="padding-top:18px"><h1>Route</h1><span class="upd">Avoids reported blockages</span></div>
+    <div class="block">
+      <div class="field"><label for="from">From</label><input id="from" value="Saddar, Rawalpindi"></div>
+      <div class="field"><label for="to">To</label><input id="to" value="Blue Area, Islamabad"></div>
+    </div>
+    <div class="seg" id="rmode"><button class="on" data-m="transit">Metro &amp; bus</button><button data-m="drive">Car</button></div>
+    <button class="btn primary cta">Find route</button>
+
+    <div id="r-transit">
+      <div class="label">Best journey · 1 change</div>
+      <div class="block">
+        <div class="opt best"><span class="t num">38 min</span><span class="d num">Rs 30</span><span class="via">Red Line, then walk 4 min</span></div>
+        <div class="legs">
+          <div class="leg walk"><span class="walkicon">W</span><div><div class="what">Walk to Saddar station</div><div class="sub">350 m</div></div><span class="mins num">5</span><span class="rail"></span></div>
+          <div class="leg"><span class="bullet" style="background:var(--red)">R</span><div><div class="what">Red Line to Stock Exchange</div><div class="sub num">11 stops · every ~5 min · towards Pak Secretariat</div></div><span class="mins num">29</span><span class="rail" style="background:var(--red)"></span></div>
+          <div class="leg walk"><span class="walkicon">W</span><div><div class="what">Walk to Blue Area</div><div class="sub">300 m</div></div><span class="mins num">4</span><span class="rail"></span></div>
+        </div>
+      </div>
+      <div class="notice">Faizabad station may be busy: containers reported on Murree Road 12 min ago.</div>
+    </div>
+
+    <div id="r-drive" style="display:none">
+      <div class="notice bad">The fastest route passes the Faizabad closure. Showing a way around it.</div>
+      <div class="label">2 routes</div>
+      <div class="block">
+        <div class="opt best"><span class="t num">27 min</span><span class="d num">14.2 km</span><span class="via">via IJP Road and Kashmir Highway</span><span class="flag">Recommended · avoids blockage</span></div>
+        <div class="opt"><span class="t num">21 min</span><span class="d num">11.8 km</span><span class="via">via Murree Road and Faizabad</span><span class="flag bad">Passes blockage</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- TRIP SCREEN -->
+<main id="screen-trip" class="screen">
+  <div class="page">
+    <div class="sechead" style="padding-top:18px"><h1>Plan a trip</h1></div>
+    <p class="lede">Landmarks and food in the twin cities, day by day. Only real places from OpenStreetMap.</p>
+    <div class="block dates">
+      <div class="date"><div class="k">Start</div><div class="v"><button>−</button><span class="num">Fri 12 Dec</span><button>+</button></div></div>
+      <div class="date"><div class="k">End</div><div class="v"><button>−</button><span class="num">Sat 13 Dec</span><button>+</button></div></div>
+    </div>
+    <div class="label">Interests</div>
+    <div class="block checks" id="interests">
+      <div class="check on"><span class="box"></span>History</div>
+      <div class="check on"><span class="box"></span>Food</div>
+      <div class="check"><span class="box"></span>Nature</div>
+      <div class="check"><span class="box"></span>Shopping</div>
+    </div>
+    <div class="label">Budget</div>
+    <div class="seg" style="margin-top:0"><button>Budget</button><button class="on">Mid-range</button><button>Premium</button></div>
+    <div class="label">Pace</div>
+    <div class="seg" style="margin-top:0"><button>Relaxed</button><button class="on">Normal</button><button>Packed</button></div>
+    <button class="btn primary cta" style="margin-top:16px">Plan my trip</button>
+
+    <div class="day">
+      <div class="dayhead"><h3>Day 1 · Islamabad</h3><span class="num">Fri 12 Dec</span></div>
+      <div class="block" style="margin-top:0">
+        <div class="stop"><span class="time num">09:30</span><div><div class="n">Faisal Mosque</div><div class="why">Go early, before the crowds. Dress modestly.</div></div></div>
+        <div class="stop"><span class="time num">11:30</span><div><div class="n">Pakistan Monument</div><div class="why">15 min by car. Museum is next door.</div></div></div>
+        <div class="stop food"><span class="time num">13:30</span><div><div class="n">Monal, Pir Sohawa</div><div class="why">Views over the city. Mid-range.</div></div></div>
+        <div class="stop"><span class="time num">16:00</span><div><div class="n">Lok Virsa Museum</div><div class="why">Closed Mondays.</div></div></div>
+      </div>
+    </div>
+    <div class="day">
+      <div class="dayhead"><h3>Day 2 · Rawalpindi</h3><span class="num">Sat 13 Dec</span></div>
+      <div class="block" style="margin-top:0">
+        <div class="stop"><span class="time num">10:00</span><div><div class="n">Raja Bazaar</div><div class="why">Red Line to Committee Chowk, then walk.</div></div></div>
+        <div class="stop food"><span class="time num">13:00</span><div><div class="n">Savour Foods, Saddar</div><div class="why">Pulao kabab. Budget.</div></div></div>
+      </div>
+    </div>
+    <button class="btn outline cta" style="margin-top:16px">Save to offline map</button>
+  </div>
+</main>
+
+<!-- OFFLINE SCREEN -->
+<main id="screen-offline" class="screen">
+  <div class="page">
+    <div class="sechead" style="padding-top:18px"><h1>Offline map</h1><span class="upd">Not downloaded</span></div>
+    <p class="lede">Keep the map, metro lines and your saved places on the phone, so they work with no signal.</p>
+    <div class="label">Include</div>
+    <div class="block" id="layers">
+      <div class="layer on"><span class="box"></span><div><div class="n">Base map</div><div class="h">Streets and place names, Islamabad and Rawalpindi</div></div><span class="mb num">38 MB</span></div>
+      <div class="layer on"><span class="box"></span><div><div class="n">Metro and e-bus lines</div><div class="h">All 4 Metrobus lines and 6 feeder routes</div></div><span class="mb num">1 MB</span></div>
+      <div class="layer"><span class="box"></span><div><div class="n">Trip places</div><div class="h">Stops from your saved itinerary</div></div><span class="mb num">&lt;1 MB</span></div>
+      <div class="layer"><span class="box"></span><div><div class="n">Detailed buildings</div><div class="h">Building outlines at street zoom</div></div><span class="mb num">64 MB</span></div>
+    </div>
+    <div class="total"><span>Download size</span><b class="num">39 MB</b></div>
+    <div class="notice">Use Wi-Fi if you can. The download can take a few minutes.</div>
+    <button class="btn primary cta">Download for offline</button>
+    <div class="credit">Map data © OpenStreetMap contributors · tiles by OpenFreeMap</div>
+  </div>
+</main>
+
+<!-- ASK (CHAT) SCREEN -->
+<main id="screen-ask" class="screen">
+  <div class="askhead"><h1>Ask</h1><span>English, Urdu or Roman Urdu</span></div>
+  <div class="thread" id="thread">
+    <div class="msg me">Metro se airport kaise jaun?</div>
+    <div class="msg bot">
+      Take the <b>Orange Line</b> from Peshawar Morr to New Islamabad Airport.
+      <ol><li>Red Line to Peshawar Morr (if you start in Rawalpindi).</li><li>Change to Orange Line, about 30 min to the airport.</li></ol>
+      <div class="src">From Raasta transit data · Orange Line hours: check operator</div>
+    </div>
+  </div>
+  <div class="suggest" id="suggest">
+    <button>Is Murree Road open right now?</button>
+    <button>Faizabad se Blue Area, sab se tez rasta?</button>
+  </div>
+  <form class="composer" id="composer">
+    <input id="ask-input" placeholder="Ask about routes, alerts, places…" autocomplete="off">
+    <button type="submit">Send</button>
+  </form>
+</main>
+
+<nav id="tabbar">
+  <div class="tab on" data-s="map">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</div>
+  <div class="tab" data-s="alerts">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/></svg>Alerts<span class="count num">1</span></div>
+  <div class="tab" data-s="ask">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Ask</div>
+  <div class="tab" data-s="route">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8"/></svg>Route</div>
+  <div class="tab" data-s="trip">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg>Trip</div>
+  <div class="tab" data-s="offline">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Offline</div>
+</nav>
+
+<script>
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    const s = t.dataset.s;
+    if (!document.getElementById('screen-' + s)) return;
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    document.querySelectorAll('.screen').forEach(x => x.classList.toggle('on', x.id === 'screen-' + s));
+    document.getElementById('topbar').style.display = s === 'map' ? '' : 'none';
+  }));
+  document.querySelectorAll('.linetab').forEach(t => t.addEventListener('click', () =>
+    document.querySelectorAll('.linetab').forEach(x => x.classList.toggle('on', x === t))));
+  document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () =>
+    document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b))));
+  document.querySelector('#station .close').addEventListener('click', () => document.getElementById('station').style.display = 'none');
+
+  // search bar on the map opens the chat
+  document.getElementById('where').addEventListener('click', () => document.querySelector('.tab[data-s="ask"]').click());
+  // route: transit vs car results
+  document.querySelectorAll('#rmode button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#rmode button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('r-transit').style.display = b.dataset.m === 'transit' ? '' : 'none';
+    document.getElementById('r-drive').style.display = b.dataset.m === 'drive' ? '' : 'none';
+  }));
+  document.querySelectorAll('.seg:not(#rmode)').forEach(g => g.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)))));
+  document.querySelectorAll('.check, .layer').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+  // chat: send adds a message and a placeholder answer
+  const thread = document.getElementById('thread');
+  function say(text) {
+    if (!text.trim()) return;
+    const me = document.createElement('div'); me.className = 'msg me'; me.textContent = text; thread.appendChild(me);
+    const bot = document.createElement('div'); bot.className = 'msg bot'; bot.textContent = 'Checking routes and alerts…'; thread.appendChild(bot);
+    thread.scrollTop = thread.scrollHeight;
+  }
+  document.getElementById('composer').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('ask-input'); say(i.value); i.value = ''; });
+  document.querySelectorAll('#suggest button').forEach(b => b.addEventListener('click', () => say(b.textContent)));
+</script>
+</body>
+</html>

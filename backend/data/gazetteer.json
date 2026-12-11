@@ -1,0 +1,410 @@
+{
+  "places": [
+    {
+      "name": "D-Chowk",
+      "aliases": [
+        "d chowk",
+        "dchowk",
+        "parliament house"
+      ],
+      "lat": 33.729446,
+      "lng": 73.093028,
+      "osm": "way/1393065321"
+    },
+    {
+      "name": "Islamabad Expressway",
+      "aliases": [
+        "expressway",
+        "express way"
+      ],
+      "lat": 33.5319,
+      "lng": 73.180713,
+      "osm": "way/8892180"
+    },
+    {
+      "name": "IJP Road",
+      "aliases": [
+        "i j principal road",
+        "ijp"
+      ],
+      "lat": 33.636239,
+      "lng": 73.033986,
+      "osm": "way/241604571"
+    },
+    {
+      "name": "Aabpara",
+      "aliases": [
+        "abpara"
+      ],
+      "lat": 33.706963,
+      "lng": 73.087228,
+      "osm": "way/263789569"
+    },
+    {
+      "name": "Peshawar Road",
+      "aliases": [],
+      "lat": 33.61362,
+      "lng": 72.996013,
+      "osm": "node/11307636862"
+    },
+    {
+      "name": "9th Avenue",
+      "aliases": [
+        "agha shahi avenue",
+        "ninth avenue"
+      ],
+      "lat": 33.669589,
+      "lng": 73.05917,
+      "osm": "way/159074839"
+    },
+    {
+      "name": "7th Avenue",
+      "aliases": [
+        "seventh avenue"
+      ],
+      "lat": 33.706533,
+      "lng": 73.080011,
+      "osm": "way/6356260"
+    },
+    {
+      "name": "Koral Chowk",
+      "aliases": [
+        "koral"
+      ],
+      "lat": 33.605619,
+      "lng": 73.131182,
+      "osm": "node/4331753492"
+    },
+    {
+      "name": "Sohan",
+      "aliases": [],
+      "lat": 33.653002,
+      "lng": 73.108964,
+      "osm": "way/832734929"
+    },
+    {
+      "name": "Khanna Pul",
+      "aliases": [
+        "khanna bridge",
+        "khana pul"
+      ],
+      "lat": 33.629318,
+      "lng": 73.113646,
+      "osm": "node/4331663491"
+    },
+    {
+      "name": "Rawat",
+      "aliases": [],
+      "lat": 33.49811,
+      "lng": 73.19424,
+      "osm": "way/72628231"
+    },
+    {
+      "name": "Tarnol",
+      "aliases": [],
+      "lat": 33.649307,
+      "lng": 72.906571,
+      "osm": "node/4210201289"
+    },
+    {
+      "name": "Golra Morr",
+      "aliases": [
+        "golra mor",
+        "golra"
+      ],
+      "lat": 33.624796,
+      "lng": 72.971498,
+      "osm": "node/2421371786"
+    },
+    {
+      "name": "Double Road",
+      "aliases": [],
+      "lat": 33.648024,
+      "lng": 73.079107,
+      "osm": "node/2027815115"
+    },
+    {
+      "name": "Raja Bazaar",
+      "aliases": [
+        "raja bazar"
+      ],
+      "lat": 33.612309,
+      "lng": 73.05634,
+      "osm": "node/2944484963"
+    },
+    {
+      "name": "Park Road",
+      "aliases": [],
+      "lat": 33.649666,
+      "lng": 73.161477,
+      "osm": "way/13052454"
+    },
+    {
+      "name": "Lehtrar Road",
+      "aliases": [],
+      "lat": 33.64439,
+      "lng": 73.164451,
+      "osm": "way/23012494"
+    },
+    {
+      "name": "Margalla Road",
+      "aliases": [
+        "margalla avenue"
+      ],
+      "lat": 33.724116,
+      "lng": 73.064071,
+      "osm": "way/1308583491"
+    },
+    {
+      "name": "Shakarparian",
+      "aliases": [],
+      "lat": 33.690316,
+      "lng": 73.088217,
+      "osm": "node/13749742206"
+    },
+    {
+      "name": "Tarlai",
+      "aliases": [],
+      "lat": 33.64077,
+      "lng": 73.15357,
+      "osm": "way/154257535"
+    },
+    {
+      "name": "G-6",
+      "aliases": [
+        "G6",
+        "G 6"
+      ],
+      "lat": 33.715428,
+      "lng": 73.085641,
+      "osm": "node/66344252"
+    },
+    {
+      "name": "G-7",
+      "aliases": [
+        "G7",
+        "G 7"
+      ],
+      "lat": 33.706603,
+      "lng": 73.069018,
+      "osm": "node/66344722"
+    },
+    {
+      "name": "G-8",
+      "aliases": [
+        "G8",
+        "G 8"
+      ],
+      "lat": 33.696678,
+      "lng": 73.050897,
+      "osm": "node/66345055"
+    },
+    {
+      "name": "G-9",
+      "aliases": [
+        "G9",
+        "G 9"
+      ],
+      "lat": 33.691436,
+      "lng": 73.03072,
+      "osm": "node/2922185262"
+    },
+    {
+      "name": "G-10",
+      "aliases": [
+        "G10",
+        "G 10"
+      ],
+      "lat": 33.677722,
+      "lng": 73.018701,
+      "osm": "node/66345710"
+    },
+    {
+      "name": "G-11",
+      "aliases": [
+        "G11",
+        "G 11"
+      ],
+      "lat": 33.668724,
+      "lng": 72.998738,
+      "osm": "node/66346140"
+    },
+    {
+      "name": "G-13",
+      "aliases": [
+        "G13",
+        "G 13"
+      ],
+      "lat": 33.651452,
+      "lng": 72.962072,
+      "osm": "node/260280998"
+    },
+    {
+      "name": "F-6",
+      "aliases": [
+        "F6",
+        "F 6"
+      ],
+      "lat": 33.728621,
+      "lng": 73.073524,
+      "osm": "node/66348680"
+    },
+    {
+      "name": "F-7",
+      "aliases": [
+        "F7",
+        "F 7"
+      ],
+      "lat": 33.720433,
+      "lng": 73.056117,
+      "osm": "node/66348263"
+    },
+    {
+      "name": "F-8",
+      "aliases": [
+        "F8",
+        "F 8"
+      ],
+      "lat": 33.711504,
+      "lng": 73.0396,
+      "osm": "node/8319457715"
+    },
+    {
+      "name": "F-10",
+      "aliases": [
+        "F10",
+        "F 10"
+      ],
+      "lat": 33.691821,
+      "lng": 73.006684,
+      "osm": "node/66347043"
+    },
+    {
+      "name": "F-11",
+      "aliases": [
+        "F11",
+        "F 11"
+      ],
+      "lat": 33.684393,
+      "lng": 72.989544,
+      "osm": "node/66346679"
+    },
+    {
+      "name": "E-11",
+      "aliases": [
+        "E11",
+        "E 11"
+      ],
+      "lat": 33.695119,
+      "lng": 72.972418,
+      "osm": "node/5410263993"
+    },
+    {
+      "name": "I-8",
+      "aliases": [
+        "I8",
+        "I 8"
+      ],
+      "lat": 33.668857,
+      "lng": 73.07296,
+      "osm": "node/255914091"
+    },
+    {
+      "name": "I-9",
+      "aliases": [
+        "I9",
+        "I 9"
+      ],
+      "lat": 33.657548,
+      "lng": 73.055565,
+      "osm": "node/67238377"
+    },
+    {
+      "name": "I-10",
+      "aliases": [
+        "I10",
+        "I 10"
+      ],
+      "lat": 33.648206,
+      "lng": 73.036919,
+      "osm": "node/67238871"
+    },
+    {
+      "name": "H-8",
+      "aliases": [
+        "H8",
+        "H 8"
+      ],
+      "lat": 33.680307,
+      "lng": 73.062048,
+      "osm": "node/67235921"
+    },
+    {
+      "name": "H-9",
+      "aliases": [
+        "H9",
+        "H 9"
+      ],
+      "lat": 33.672762,
+      "lng": 73.044367,
+      "osm": "node/248176354"
+    },
+    {
+      "name": "Zero Point",
+      "aliases": [
+        "zero point interchange"
+      ],
+      "lat": 33.694332,
+      "lng": 73.065438,
+      "osm": "nominatim (manually reviewed)"
+    },
+    {
+      "name": "Murree Road",
+      "aliases": [
+        "mari road",
+        "murree rd"
+      ],
+      "lat": 33.607143,
+      "lng": 73.065608,
+      "osm": "nominatim (manually reviewed)"
+    },
+    {
+      "name": "Srinagar Highway",
+      "aliases": [
+        "kashmir highway",
+        "srinagar hwy"
+      ],
+      "lat": 33.663024,
+      "lng": 73.006223,
+      "osm": "nominatim (manually reviewed)"
+    },
+    {
+      "name": "Chaklala",
+      "aliases": [
+        "chaklala cantt"
+      ],
+      "lat": 33.595079,
+      "lng": 73.058736,
+      "osm": "nominatim (manually reviewed)"
+    },
+    {
+      "name": "Pindora",
+      "aliases": [
+        "pindora chungi"
+      ],
+      "lat": 33.649697,
+      "lng": 73.068909,
+      "osm": "nominatim (manually reviewed)"
+    },
+    {
+      "name": "Constitution Avenue",
+      "aliases": [
+        "constitution ave",
+        "shahrah e dastoor"
+      ],
+      "lat": 33.727006,
+      "lng": 73.097259,
+      "osm": "nominatim (manually reviewed)"
+    }
+  ]
+}

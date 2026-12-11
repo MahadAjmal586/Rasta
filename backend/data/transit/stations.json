@@ -1,0 +1,839 @@
+{
+  "stations": [
+    {
+      "id": "saddar",
+      "name": "Saddar",
+      "lat": 33.59379,
+      "lng": 73.056157,
+      "matched_name": "Metro Bus Saddar station",
+      "coord_source": "osm:way/707559496",
+      "approximate": false
+    },
+    {
+      "id": "marrir-chowk",
+      "name": "Marrir Chowk",
+      "lat": 33.599662,
+      "lng": 73.062887,
+      "matched_name": "Marrir Station",
+      "coord_source": "osm:node/10827084436",
+      "approximate": true
+    },
+    {
+      "id": "liaquat-bagh",
+      "name": "Liaquat Bagh",
+      "lat": 33.606336,
+      "lng": 73.064108,
+      "matched_name": "Liaquat Bagh",
+      "coord_source": "osm:way/18813551",
+      "approximate": true
+    },
+    {
+      "id": "committee-chowk",
+      "name": "Committee Chowk",
+      "lat": 33.613851,
+      "lng": 73.065079,
+      "matched_name": "Metro Bus Terminal Committee Chowk",
+      "coord_source": "osm:node/4273484291",
+      "approximate": false
+    },
+    {
+      "id": "waris-khan",
+      "name": "Waris Khan",
+      "lat": 33.620802,
+      "lng": 73.06613,
+      "matched_name": "Metro Bus Terminal Waris Khan",
+      "coord_source": "osm:node/9160141497",
+      "approximate": false
+    },
+    {
+      "id": "chandni-chowk",
+      "name": "Chandni Chowk",
+      "lat": 33.629869,
+      "lng": 73.071973,
+      "matched_name": "Metro busway at Chandni Chowk",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": true
+    },
+    {
+      "id": "rehmanabad",
+      "name": "Rehmanabad",
+      "lat": 33.636088,
+      "lng": 73.074889,
+      "matched_name": "Metro Bus Terminal Rehmanabad",
+      "coord_source": "osm:node/4774740068",
+      "approximate": false
+    },
+    {
+      "id": "6th-road",
+      "name": "6th Road",
+      "lat": 33.641896,
+      "lng": 73.076763,
+      "matched_name": "6th Road Chowk",
+      "coord_source": "osm:node/2701039551",
+      "approximate": true
+    },
+    {
+      "id": "shamsabad",
+      "name": "Shamsabad",
+      "lat": 33.650442,
+      "lng": 73.080342,
+      "matched_name": "Metro Bus Terminal Shamsabad",
+      "coord_source": "osm:node/2027815167",
+      "approximate": false
+    },
+    {
+      "id": "faizabad",
+      "name": "Faizabad",
+      "lat": 33.661272,
+      "lng": 73.083261,
+      "matched_name": "Metro Bus Terminal Faizabad",
+      "coord_source": "osm:way/707559488",
+      "approximate": false
+    },
+    {
+      "id": "ijp-road",
+      "name": "IJP Road",
+      "lat": 33.656649,
+      "lng": 73.072317,
+      "matched_name": "Metro Bus Terminal IJP",
+      "coord_source": "osm:way/707559487",
+      "approximate": false
+    },
+    {
+      "id": "potohar",
+      "name": "Potohar",
+      "lat": 33.66096,
+      "lng": 73.06544,
+      "matched_name": "Metro Bus Station Photohar",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "khayaban-e-johar",
+      "name": "Khayaban-e-Johar",
+      "lat": 33.66916,
+      "lng": 73.05928,
+      "matched_name": "Metro Bus Terminal Khyban-e-Johar",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "faiz-ahmad-faiz",
+      "name": "Faiz Ahmad Faiz",
+      "lat": 33.675542,
+      "lng": 73.054483,
+      "matched_name": "Metro Bus Terminal Faiz Ahmed Faiz",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "kashmir-highway",
+      "name": "Kashmir Highway",
+      "lat": 33.68464,
+      "lng": 73.04754,
+      "matched_name": "Kashmir Highway Station",
+      "coord_source": "osm:bus_stop",
+      "approximate": false
+    },
+    {
+      "id": "chaman",
+      "name": "Chaman",
+      "lat": 33.690184,
+      "lng": 73.042763,
+      "matched_name": "Metro Bus Terminal Chaman",
+      "coord_source": "osm:node/9182481571",
+      "approximate": false
+    },
+    {
+      "id": "ibn-e-sina",
+      "name": "Ibn-e-Sina",
+      "lat": 33.69604,
+      "lng": 73.03837,
+      "matched_name": "Metro Bus Station Ibn-e-Sina",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "katchery",
+      "name": "Katchery",
+      "lat": 33.702339,
+      "lng": 73.041501,
+      "matched_name": "Metro Bus Terminal Katchery",
+      "coord_source": "osm:way/707559480",
+      "approximate": false
+    },
+    {
+      "id": "pims",
+      "name": "PIMS",
+      "lat": 33.705914,
+      "lng": 73.04835,
+      "matched_name": "PIMS Metro Bus Station",
+      "coord_source": "osm:way/707559479",
+      "approximate": false
+    },
+    {
+      "id": "stock-exchange",
+      "name": "Stock Exchange",
+      "lat": 33.711653,
+      "lng": 73.059295,
+      "matched_name": "Metro Bus Terminal Stock Exchange",
+      "coord_source": "osm:way/707559477",
+      "approximate": false
+    },
+    {
+      "id": "7th-avenue",
+      "name": "7th Avenue",
+      "lat": 33.718031,
+      "lng": 73.071482,
+      "matched_name": "Metro Bus Terminal 7th Avenue",
+      "coord_source": "osm:way/707559476",
+      "approximate": false
+    },
+    {
+      "id": "shaheed-e-millat",
+      "name": "Shaheed-e-Millat",
+      "lat": 33.719051,
+      "lng": 73.085131,
+      "matched_name": "Shaheed-e-Millat Road",
+      "coord_source": "osm:way/93787884",
+      "approximate": true
+    },
+    {
+      "id": "parade-ground",
+      "name": "Parade Ground",
+      "lat": 33.72475,
+      "lng": 73.084338,
+      "matched_name": "Metro Bus Terminal Parade Ground",
+      "coord_source": "osm:way/707559471",
+      "approximate": false
+    },
+    {
+      "id": "pak-secretariat",
+      "name": "Pak Secretariat",
+      "lat": 33.734674,
+      "lng": 73.092559,
+      "matched_name": "Metro Bus Terminal Pak Secretariat",
+      "coord_source": "osm:way/707559472",
+      "approximate": false
+    },
+    {
+      "id": "peshawar-morr",
+      "name": "Peshawar Morr",
+      "lat": 33.684702,
+      "lng": 73.046878,
+      "matched_name": "Peshawar Morr",
+      "coord_source": "osm:node/2607450117",
+      "approximate": true
+    },
+    {
+      "id": "nha",
+      "name": "NHA",
+      "lat": 33.676832,
+      "lng": 73.034001,
+      "matched_name": "NHA Metro Station",
+      "coord_source": "osm:node/10826292712",
+      "approximate": false
+    },
+    {
+      "id": "g-10",
+      "name": "G-10",
+      "lat": 33.6676,
+      "lng": 73.01629,
+      "matched_name": "G10 Metro Station",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "police-foundation",
+      "name": "Police Foundation",
+      "lat": 33.663476,
+      "lng": 73.008178,
+      "matched_name": "Police Foundation Metro Station",
+      "coord_source": "osm:node/10825690520",
+      "approximate": false
+    },
+    {
+      "id": "nust",
+      "name": "NUST",
+      "lat": 33.655489,
+      "lng": 72.992853,
+      "matched_name": "NUST Metro Bus Station",
+      "coord_source": "osm:node/9182623600",
+      "approximate": false
+    },
+    {
+      "id": "g-13-golra",
+      "name": "G-13 Golra",
+      "lat": 33.640542,
+      "lng": 72.96137,
+      "matched_name": "G13 Golra Metro Station",
+      "coord_source": "osm:node/10825690505",
+      "approximate": false
+    },
+    {
+      "id": "n-5",
+      "name": "N-5",
+      "lat": 33.63228,
+      "lng": 72.94421,
+      "matched_name": "N5 Metro Station",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "new-islamabad-airport",
+      "name": "New Islamabad Airport",
+      "lat": 33.55597,
+      "lng": 72.83744,
+      "matched_name": "NIIA Metro Station",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "g-7-g-8",
+      "name": "G-7/G-8",
+      "lat": 33.69888,
+      "lng": 73.04718,
+      "matched_name": "G-8 Markaz (bus stop)",
+      "coord_source": "osm:bus_stop",
+      "approximate": false
+    },
+    {
+      "id": "aabpara",
+      "name": "Aabpara",
+      "lat": 33.706963,
+      "lng": 73.087228,
+      "matched_name": "Aabpara Market",
+      "coord_source": "osm:way/263789569",
+      "approximate": true
+    },
+    {
+      "id": "foreign-office",
+      "name": "Foreign Office",
+      "lat": 33.718132,
+      "lng": 73.103852,
+      "matched_name": "Ministry of Foreign Affairs",
+      "coord_source": "osm:node/12731754755",
+      "approximate": true
+    },
+    {
+      "id": "lake-view-park",
+      "name": "Lake View Park",
+      "lat": 33.716427,
+      "lng": 73.129198,
+      "matched_name": "Lake View Park",
+      "coord_source": "osm:way/264603396",
+      "approximate": true
+    },
+    {
+      "id": "malpur",
+      "name": "Malpur",
+      "lat": 33.728408,
+      "lng": 73.145779,
+      "matched_name": "مل پور",
+      "coord_source": "osm:node/14071197686",
+      "approximate": true
+    },
+    {
+      "id": "shahdara",
+      "name": "Shahdara",
+      "lat": 33.778004,
+      "lng": 73.169497,
+      "matched_name": "Shahdara",
+      "coord_source": "osm:node/9490362908",
+      "approximate": true
+    },
+    {
+      "id": "bhara-kahu",
+      "name": "Bhara Kahu",
+      "lat": 33.738068,
+      "lng": 73.185495,
+      "matched_name": "Bhara Kahu (village centre)",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": true
+    },
+    {
+      "id": "shakarparian",
+      "name": "Shakarparian",
+      "lat": 33.690316,
+      "lng": 73.088217,
+      "matched_name": "Shakarparian",
+      "coord_source": "osm:node/13749742206",
+      "approximate": true
+    },
+    {
+      "id": "sohan",
+      "name": "Sohan",
+      "lat": 33.653002,
+      "lng": 73.108964,
+      "matched_name": "Sohan",
+      "coord_source": "osm:way/832734929",
+      "approximate": true
+    },
+    {
+      "id": "iqbal-town",
+      "name": "Iqbal Town",
+      "lat": 33.646041,
+      "lng": 73.098092,
+      "matched_name": "Street # 1-A -- Raja Iqbal Town",
+      "coord_source": "osm:way/188565477",
+      "approximate": true
+    },
+    {
+      "id": "khanna-pul",
+      "name": "Khanna Pul",
+      "lat": 33.629318,
+      "lng": 73.113646,
+      "matched_name": "Khanna Pul",
+      "coord_source": "osm:node/4331663491",
+      "approximate": true
+    },
+    {
+      "id": "kuri-road",
+      "name": "Kuri Road",
+      "lat": 33.64265,
+      "lng": 73.10391,
+      "matched_name": "Kuri Road (bus stop)",
+      "coord_source": "osm:bus_stop",
+      "approximate": false
+    },
+    {
+      "id": "fazaia-colony",
+      "name": "Fazaia Colony",
+      "lat": 33.618612,
+      "lng": 73.117853,
+      "matched_name": "Fazaia Colony Rawalpindi",
+      "coord_source": "osm:node/4436836391",
+      "approximate": true
+    },
+    {
+      "id": "gangal",
+      "name": "Gangal",
+      "lat": 33.613952,
+      "lng": 73.114135,
+      "matched_name": "Dhoke Gangal",
+      "coord_source": "osm:node/13247821873",
+      "approximate": true
+    },
+    {
+      "id": "koral-chowk",
+      "name": "Koral Chowk",
+      "lat": 33.605619,
+      "lng": 73.131182,
+      "matched_name": "Koral Chowk",
+      "coord_source": "osm:node/4331753492",
+      "approximate": false
+    },
+    {
+      "id": "gulberg-greens",
+      "name": "Gulberg Greens",
+      "lat": 33.600218,
+      "lng": 73.211864,
+      "matched_name": "Maryam Girls Hostel, Gulberg Greens, Islamabad",
+      "coord_source": "osm:node/13768103172",
+      "approximate": true
+    },
+    {
+      "id": "pims-gate",
+      "name": "PIMS Gate",
+      "lat": 33.706108,
+      "lng": 73.052014,
+      "matched_name": "PIMS Gate FR",
+      "coord_source": "osm:node/12690834697",
+      "approximate": false
+    },
+    {
+      "id": "children-hospital",
+      "name": "Children Hospital",
+      "lat": 33.705294,
+      "lng": 73.05566,
+      "matched_name": "Children Hospital",
+      "coord_source": "osm:node/12476007297",
+      "approximate": false
+    },
+    {
+      "id": "rescue-15",
+      "name": "Rescue 15",
+      "lat": 33.699725,
+      "lng": 73.059868,
+      "matched_name": null,
+      "coord_source": "osm:node/12401427421",
+      "approximate": false
+    },
+    {
+      "id": "bank-colony",
+      "name": "Bank Colony",
+      "lat": 33.700394,
+      "lng": 73.061979,
+      "matched_name": "Bank Colony",
+      "coord_source": "osm:node/12361442440",
+      "approximate": false
+    },
+    {
+      "id": "silai-centre",
+      "name": "Silai Centre",
+      "lat": 33.702024,
+      "lng": 73.065021,
+      "matched_name": "Silai Centre",
+      "coord_source": "osm:node/12731754732",
+      "approximate": false
+    },
+    {
+      "id": "sitara-market",
+      "name": "Sitara Market",
+      "lat": 33.705843,
+      "lng": 73.066964,
+      "matched_name": "Sitara Market",
+      "coord_source": "osm:node/12731754734",
+      "approximate": false
+    },
+    {
+      "id": "puli-stop",
+      "name": "Puli Stop",
+      "lat": 33.706959,
+      "lng": 73.070502,
+      "matched_name": "Puli Stop",
+      "coord_source": "osm:node/1707171893",
+      "approximate": false
+    },
+    {
+      "id": "iqbal-hall",
+      "name": "Iqbal Hall",
+      "lat": 33.708658,
+      "lng": 73.073689,
+      "matched_name": "Iqbal Hall",
+      "coord_source": "osm:node/12731754737",
+      "approximate": false
+    },
+    {
+      "id": "g-6-1-2",
+      "name": "G-6/1-2",
+      "lat": 33.71251,
+      "lng": 73.079964,
+      "matched_name": "G-6/1-2",
+      "coord_source": "osm:node/12731754739",
+      "approximate": false
+    },
+    {
+      "id": "melody-market",
+      "name": "Melody Market",
+      "lat": 33.714763,
+      "lng": 73.084905,
+      "matched_name": "Melody Market",
+      "coord_source": "osm:node/12731754742",
+      "approximate": false
+    },
+    {
+      "id": "aabpara-market",
+      "name": "Aabpara Market",
+      "lat": 33.710215,
+      "lng": 73.088404,
+      "matched_name": "Aabpara Market",
+      "coord_source": "osm:node/12731754744",
+      "approximate": false
+    },
+    {
+      "id": "municipal-corporation",
+      "name": "Municipal Corporation",
+      "lat": 33.715959,
+      "lng": 73.087289,
+      "matched_name": "Municipal Corporation",
+      "coord_source": "osm:node/12731754745",
+      "approximate": false
+    },
+    {
+      "id": "icb-college",
+      "name": "ICB College",
+      "lat": 33.71781,
+      "lng": 73.08994,
+      "matched_name": "ICB College",
+      "coord_source": "osm:node/12731754747",
+      "approximate": false
+    },
+    {
+      "id": "nadra-chowk",
+      "name": "Nadra Chowk",
+      "lat": 33.720271,
+      "lng": 73.095299,
+      "matched_name": "Nadra Chowk",
+      "coord_source": "osm:node/12731754749",
+      "approximate": false
+    },
+    {
+      "id": "lodges-park",
+      "name": "Lodges Park",
+      "lat": 33.716589,
+      "lng": 73.098141,
+      "matched_name": "Lodges Park",
+      "coord_source": "osm:node/12731754751",
+      "approximate": false
+    },
+    {
+      "id": "sukh-chayn-park",
+      "name": "Sukh Chayn Park",
+      "lat": 33.713604,
+      "lng": 73.10032,
+      "matched_name": "Sukh Chayn Park",
+      "coord_source": "osm:node/12731754753",
+      "approximate": false
+    },
+    {
+      "id": "ministry-of-foreign-affairs",
+      "name": "Ministry of Foreign Affairs",
+      "lat": 33.718132,
+      "lng": 73.103852,
+      "matched_name": "Ministry of Foreign Affairs",
+      "coord_source": "osm:node/12731754755",
+      "approximate": false
+    },
+    {
+      "id": "radio-pakistan",
+      "name": "Radio Pakistan",
+      "lat": 33.722439,
+      "lng": 73.100568,
+      "matched_name": "Radio Pakistan",
+      "coord_source": "osm:node/12731754758",
+      "approximate": false
+    },
+    {
+      "id": "national-library",
+      "name": "National Library",
+      "lat": 33.724631,
+      "lng": 73.102699,
+      "matched_name": "National Library",
+      "coord_source": "osm:node/12731754759",
+      "approximate": false
+    },
+    {
+      "id": "secretariat-police-station",
+      "name": "Secretariat Police Station",
+      "lat": 33.726678,
+      "lng": 73.106512,
+      "matched_name": "Secretariat Police Station",
+      "coord_source": "osm:node/12731754761",
+      "approximate": false
+    },
+    {
+      "id": "diplomatic-enclave-gate-4",
+      "name": "Diplomatic Enclave Gate 4",
+      "lat": 33.730682,
+      "lng": 73.110706,
+      "matched_name": "Diplomatic Enclave Gate 4",
+      "coord_source": "osm:node/12731754763",
+      "approximate": false
+    },
+    {
+      "id": "aiwan-e-sadar-colony",
+      "name": "Aiwan-e-Sadar Colony",
+      "lat": 33.733498,
+      "lng": 73.108594,
+      "matched_name": "Aiwan-e-Sadar Colony",
+      "coord_source": "osm:node/12731754765",
+      "approximate": false
+    },
+    {
+      "id": "muslim-colony",
+      "name": "Muslim Colony",
+      "lat": 33.739082,
+      "lng": 73.10836,
+      "matched_name": "Muslim Colony",
+      "coord_source": "osm:node/12731754769",
+      "approximate": false
+    },
+    {
+      "id": "bari-imam",
+      "name": "Bari Imam",
+      "lat": 33.743403,
+      "lng": 73.109381,
+      "matched_name": "Bari Imam",
+      "coord_source": "osm:node/12731754767",
+      "approximate": false
+    },
+    {
+      "id": "quaid-e-azam-university",
+      "name": "Quaid-e-Azam University",
+      "lat": 33.743736,
+      "lng": 73.158582,
+      "matched_name": "قائداعظم یونیورسٹی",
+      "coord_source": "osm:relation/13972160",
+      "approximate": true
+    },
+    {
+      "id": "ptcl-i-10",
+      "name": "PTCL I-10",
+      "lat": 33.649307,
+      "lng": 73.040899,
+      "matched_name": "PTCL",
+      "coord_source": "osm:node/4697193789",
+      "approximate": true
+    },
+    {
+      "id": "kurang-road",
+      "name": "Kurang Road",
+      "lat": 33.646622,
+      "lng": 73.036149,
+      "matched_name": "Kurang Road",
+      "coord_source": "osm:way/11695565",
+      "approximate": true
+    },
+    {
+      "id": "i-10-i-11",
+      "name": "I-10/I-11",
+      "lat": 33.648206,
+      "lng": 73.036919,
+      "matched_name": "آئی-10",
+      "coord_source": "osm:node/67238871",
+      "approximate": true
+    },
+    {
+      "id": "faisal-masjid",
+      "name": "Faisal Masjid",
+      "lat": 33.729985,
+      "lng": 73.037342,
+      "matched_name": "فیصل مسجد",
+      "coord_source": "osm:relation/12715128",
+      "approximate": true
+    },
+    {
+      "id": "comsats-university",
+      "name": "COMSATS University",
+      "lat": 33.649757,
+      "lng": 73.154922,
+      "matched_name": "COMSATS University Islamabad",
+      "coord_source": "osm:way/1585546346",
+      "approximate": true
+    },
+    {
+      "id": "chatta-bakhtawar",
+      "name": "Chatta Bakhtawar",
+      "lat": 33.665444,
+      "lng": 73.1538,
+      "matched_name": "Chatta Bakhtawar",
+      "coord_source": "osm:node/14072426624",
+      "approximate": true
+    },
+    {
+      "id": "shahzad-town",
+      "name": "Shahzad Town",
+      "lat": 33.67201,
+      "lng": 73.14055,
+      "matched_name": "Shahzad Town",
+      "coord_source": "nominatim",
+      "approximate": true
+    },
+    {
+      "id": "rawal-dam-colony",
+      "name": "Rawal Dam Colony",
+      "lat": 33.690157,
+      "lng": 73.119345,
+      "matched_name": "Rawal Dam Colony Road",
+      "coord_source": "osm:way/626746373",
+      "approximate": true
+    },
+    {
+      "id": "kashmir-chowk",
+      "name": "Kashmir Chowk",
+      "lat": 33.70618,
+      "lng": 73.10663,
+      "matched_name": "Club Road",
+      "coord_source": "nominatim",
+      "approximate": true
+    },
+    {
+      "id": "pirwadhai-morr",
+      "name": "Pirwadhai Morr",
+      "lat": 33.635227,
+      "lng": 73.033167,
+      "matched_name": "Mandi morr bus stand",
+      "coord_source": "osm:node/2190939494",
+      "approximate": false
+    },
+    {
+      "id": "lahore-high-court-rawalpindi-bench",
+      "name": "Lahore High Court Rawalpindi Bench",
+      "lat": 33.555225,
+      "lng": 73.100154,
+      "matched_name": "High Court Rawalpindi",
+      "coord_source": "osm:way/73533856",
+      "approximate": true
+    },
+    {
+      "id": "fawara-chowk",
+      "name": "Fawara Chowk",
+      "lat": 33.613061,
+      "lng": 73.055283,
+      "matched_name": "Fawara Chowk",
+      "coord_source": "osm:node/3247226046",
+      "approximate": true
+    },
+    {
+      "id": "umar-baig-chowk",
+      "name": "Umar Baig Chowk",
+      "lat": 33.600246,
+      "lng": 73.089482,
+      "matched_name": "Umar Baig Chowk",
+      "coord_source": "osm:node/1135079614",
+      "approximate": true
+    },
+    {
+      "id": "mandi-mor",
+      "name": "Mandi Mor",
+      "lat": 33.635313,
+      "lng": 73.033449,
+      "matched_name": "Mandi Mor",
+      "coord_source": "osm:node/278034983",
+      "approximate": true
+    },
+    {
+      "id": "lalarukh-colony",
+      "name": "Lalarukh Colony",
+      "lat": 33.560025,
+      "lng": 73.011175,
+      "matched_name": "LALARUKH COLONY",
+      "coord_source": "osm:node/2391304206",
+      "approximate": true
+    },
+    {
+      "id": "zero-point",
+      "name": "Zero Point",
+      "lat": 33.69433,
+      "lng": 73.06544,
+      "matched_name": "Zero Point",
+      "coord_source": "nominatim",
+      "approximate": true
+    },
+    {
+      "id": "rawal-dam-chowk",
+      "name": "Rawal Dam Chowk",
+      "lat": 33.68901,
+      "lng": 73.11043,
+      "matched_name": "Rawal Chowk",
+      "coord_source": "nominatim",
+      "approximate": true
+    },
+    {
+      "id": "narc-colony",
+      "name": "NARC Colony",
+      "lat": 33.6766,
+      "lng": 73.13064,
+      "matched_name": "NARC",
+      "coord_source": "nominatim",
+      "approximate": true
+    }
+  ],
+  "unresolved": [
+    "Abasyn University",
+    "Allergy Center",
+    "CDA",
+    "CDA Complaint Center",
+    "IESCO",
+    "Islamabad Medical Complex",
+    "Kuri Road Rawalpindi",
+    "MCI Model School",
+    "National Police Academy",
+    "OGTI Stop",
+    "Park Enclave",
+    "Sui Gas Stop",
+    "Tramri Chowk",
+    "Zia Masjid"
+  ]
+}
