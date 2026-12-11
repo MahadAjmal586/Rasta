@@ -29,6 +29,8 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
+      # MapLibre's tile worker must be a separate file next to the site root (see MapView.web.tsx)
+      - run: cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs public/
       - name: Export web build
         run: npx expo export -p web --output-dir dist
         env:

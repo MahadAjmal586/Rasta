@@ -8,6 +8,18 @@ import { colors, TWIN_CITIES } from '../../theme';
 import type { LatLng } from '../../types';
 import { OPENFREEMAP_STYLE, type MapCircle, type MapViewProps } from './types';
 
+// MapLibre loads its tile worker from next to its own module. In an exported web build everything is bundled
+// into /_expo/static/js/web/, where no worker file exists, so the base map never draws. The build copies the
+// worker to public/ (served at the site root, e.g. /Rasta/maplibre-gl-worker.mjs); point MapLibre at it.
+// Dev mode (Metro on :8081) has no /_expo/ scripts and keeps MapLibre's default.
+if (typeof document !== 'undefined') {
+  const bundle = document.querySelector<HTMLScriptElement>('script[src*="/_expo/static/js/"]');
+  if (bundle) {
+    const siteRoot = bundle.src.slice(0, bundle.src.indexOf('/_expo/'));
+    maplibregl.setWorkerUrl(`${siteRoot}/maplibre-gl-worker.mjs`);
+  }
+}
+
 /** Web map: free OpenStreetMap vector tiles (OpenFreeMap) via MapLibre GL. No API key needed. */
 export default function MapView(props: MapViewProps) {
   return (
