@@ -84,7 +84,8 @@ def test_real_data_red_line_saddar_to_secretariat():
 
 def test_real_data_airport_needs_orange():
     j = TransitNetwork.load().journey(33.5938, 73.0562, 33.5560, 72.8374)
-    assert [leg.line_id for leg in j.legs if leg.type == "ride"] == ["red", "orange"]
+    # Red to Faiz Ahmad Faiz, Orange Route 03 to N-5, Orange Route 04 (airport service) to the airport
+    assert [leg.line_id for leg in j.legs if leg.type == "ride"] == ["red", "orange-3", "orange"]
 
 
 def test_ride_follows_line_shape():

@@ -217,6 +217,51 @@
       "approximate": false
     },
     {
+      "id": "n-5",
+      "name": "N-5",
+      "lat": 33.63228,
+      "lng": 72.94421,
+      "matched_name": "N5 Metro Station",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "new-islamabad-airport",
+      "name": "New Islamabad Airport",
+      "lat": 33.55597,
+      "lng": 72.83744,
+      "matched_name": "NIIA Metro Station",
+      "coord_source": "osm:nominatim (manually reviewed)",
+      "approximate": false
+    },
+    {
+      "id": "gulberg-greens",
+      "name": "Gulberg Greens",
+      "lat": 33.600218,
+      "lng": 73.211864,
+      "matched_name": "Maryam Girls Hostel, Gulberg Greens, Islamabad",
+      "coord_source": "osm:node/13768103172",
+      "approximate": true
+    },
+    {
+      "id": "rawat",
+      "name": "Rawat",
+      "lat": 33.496845,
+      "lng": 73.194428,
+      "matched_name": "روات (Rawat town)",
+      "coord_source": "osm:node/264987892",
+      "approximate": true
+    },
+    {
+      "id": "khanna-pul",
+      "name": "Khanna Pul",
+      "lat": 33.629318,
+      "lng": 73.113646,
+      "matched_name": "Khanna Pul",
+      "coord_source": "osm:node/4331663491",
+      "approximate": true
+    },
+    {
       "id": "peshawar-morr",
       "name": "Peshawar Morr",
       "lat": 33.684702,
@@ -268,24 +313,6 @@
       "lng": 72.96137,
       "matched_name": "G13 Golra Metro Station",
       "coord_source": "osm:node/10825690505",
-      "approximate": false
-    },
-    {
-      "id": "n-5",
-      "name": "N-5",
-      "lat": 33.63228,
-      "lng": 72.94421,
-      "matched_name": "N5 Metro Station",
-      "coord_source": "osm:nominatim (manually reviewed)",
-      "approximate": false
-    },
-    {
-      "id": "new-islamabad-airport",
-      "name": "New Islamabad Airport",
-      "lat": 33.55597,
-      "lng": 72.83744,
-      "matched_name": "NIIA Metro Station",
-      "coord_source": "osm:nominatim (manually reviewed)",
       "approximate": false
     },
     {
@@ -352,6 +379,15 @@
       "approximate": true
     },
     {
+      "id": "zero-point",
+      "name": "Zero Point",
+      "lat": 33.69433,
+      "lng": 73.06544,
+      "matched_name": "Zero Point",
+      "coord_source": "nominatim",
+      "approximate": true
+    },
+    {
       "id": "shakarparian",
       "name": "Shakarparian",
       "lat": 33.690316,
@@ -376,15 +412,6 @@
       "lng": 73.098092,
       "matched_name": "Street # 1-A -- Raja Iqbal Town",
       "coord_source": "osm:way/188565477",
-      "approximate": true
-    },
-    {
-      "id": "khanna-pul",
-      "name": "Khanna Pul",
-      "lat": 33.629318,
-      "lng": 73.113646,
-      "matched_name": "Khanna Pul",
-      "coord_source": "osm:node/4331663491",
       "approximate": true
     },
     {
@@ -422,15 +449,6 @@
       "matched_name": "Koral Chowk",
       "coord_source": "osm:node/4331753492",
       "approximate": false
-    },
-    {
-      "id": "gulberg-greens",
-      "name": "Gulberg Greens",
-      "lat": 33.600218,
-      "lng": 73.211864,
-      "matched_name": "Maryam Girls Hostel, Gulberg Greens, Islamabad",
-      "coord_source": "osm:node/13768103172",
-      "approximate": true
     },
     {
       "id": "pims-gate",
@@ -622,24 +640,6 @@
       "approximate": false
     },
     {
-      "id": "aiwan-e-sadar-colony",
-      "name": "Aiwan-e-Sadar Colony",
-      "lat": 33.733498,
-      "lng": 73.108594,
-      "matched_name": "Aiwan-e-Sadar Colony",
-      "coord_source": "osm:node/12731754765",
-      "approximate": false
-    },
-    {
-      "id": "muslim-colony",
-      "name": "Muslim Colony",
-      "lat": 33.739082,
-      "lng": 73.10836,
-      "matched_name": "Muslim Colony",
-      "coord_source": "osm:node/12731754769",
-      "approximate": false
-    },
-    {
       "id": "bari-imam",
       "name": "Bari Imam",
       "lat": 33.743403,
@@ -647,15 +647,6 @@
       "matched_name": "Bari Imam",
       "coord_source": "osm:node/12731754767",
       "approximate": false
-    },
-    {
-      "id": "quaid-e-azam-university",
-      "name": "Quaid-e-Azam University",
-      "lat": 33.743736,
-      "lng": 73.158582,
-      "matched_name": "قائداعظم یونیورسٹی",
-      "coord_source": "osm:relation/13972160",
-      "approximate": true
     },
     {
       "id": "ptcl-i-10",
@@ -685,12 +676,12 @@
       "approximate": true
     },
     {
-      "id": "faisal-masjid",
-      "name": "Faisal Masjid",
-      "lat": 33.729985,
-      "lng": 73.037342,
-      "matched_name": "فیصل مسجد",
-      "coord_source": "osm:relation/12715128",
+      "id": "saidpur-village",
+      "name": "Saidpur Village",
+      "lat": 33.742496,
+      "lng": 73.069259,
+      "matched_name": "سید پور",
+      "coord_source": "osm:way/595926426",
       "approximate": true
     },
     {
@@ -721,12 +712,30 @@
       "approximate": true
     },
     {
+      "id": "narc-colony",
+      "name": "NARC Colony",
+      "lat": 33.6766,
+      "lng": 73.13064,
+      "matched_name": "NARC",
+      "coord_source": "nominatim",
+      "approximate": true
+    },
+    {
       "id": "rawal-dam-colony",
       "name": "Rawal Dam Colony",
       "lat": 33.690157,
       "lng": 73.119345,
       "matched_name": "Rawal Dam Colony Road",
       "coord_source": "osm:way/626746373",
+      "approximate": true
+    },
+    {
+      "id": "rawal-dam-chowk",
+      "name": "Rawal Dam Chowk",
+      "lat": 33.68901,
+      "lng": 73.11043,
+      "matched_name": "Rawal Chowk",
+      "coord_source": "nominatim",
       "approximate": true
     },
     {
@@ -739,13 +748,94 @@
       "approximate": true
     },
     {
-      "id": "pirwadhai-morr",
-      "name": "Pirwadhai Morr",
-      "lat": 33.635227,
-      "lng": 73.033167,
-      "matched_name": "Mandi morr bus stand",
-      "coord_source": "osm:node/2190939494",
+      "id": "nilore",
+      "name": "Nilore",
+      "lat": 33.653498,
+      "lng": 73.244062,
+      "matched_name": "Nilore Barier",
+      "coord_source": "osm:node/1674161506",
       "approximate": false
+    },
+    {
+      "id": "b-17",
+      "name": "B-17",
+      "lat": 33.690398,
+      "lng": 72.828639,
+      "matched_name": "B 17",
+      "coord_source": "osm:node/2688558594",
+      "approximate": true
+    },
+    {
+      "id": "taxila",
+      "name": "Taxila",
+      "lat": 33.742279,
+      "lng": 72.81452,
+      "matched_name": "ٹیکسلا",
+      "coord_source": "osm:node/2432186144",
+      "approximate": false
+    },
+    {
+      "id": "mandi-mor",
+      "name": "Mandi Mor",
+      "lat": 33.635313,
+      "lng": 73.033449,
+      "matched_name": "Mandi Mor",
+      "coord_source": "osm:node/278034983",
+      "approximate": true
+    },
+    {
+      "id": "jilani-stop",
+      "name": "Jilani Stop",
+      "lat": 33.726991,
+      "lng": 73.17211,
+      "matched_name": "Dhok Jilani",
+      "coord_source": "osm:node/14071197685",
+      "approximate": true
+    },
+    {
+      "id": "media-town",
+      "name": "Media Town",
+      "lat": 33.563976,
+      "lng": 73.122216,
+      "matched_name": "media town Block A",
+      "coord_source": "osm:node/4401180989",
+      "approximate": false
+    },
+    {
+      "id": "golra-sharif",
+      "name": "Golra Sharif",
+      "lat": 33.69253,
+      "lng": 72.979747,
+      "matched_name": "گولڑہ شریف",
+      "coord_source": "osm:way/1111793756",
+      "approximate": true
+    },
+    {
+      "id": "noon-i-16",
+      "name": "Noon I-16",
+      "lat": 33.591384,
+      "lng": 72.928911,
+      "matched_name": "Police Station Noon",
+      "coord_source": "osm:way/980561562",
+      "approximate": true
+    },
+    {
+      "id": "fateh-jang",
+      "name": "Fateh Jang",
+      "lat": 33.567118,
+      "lng": 72.642344,
+      "matched_name": "فتح جنگ",
+      "coord_source": "osm:node/114136447",
+      "approximate": true
+    },
+    {
+      "id": "humak",
+      "name": "Humak",
+      "lat": 33.538064,
+      "lng": 73.140087,
+      "matched_name": "Model Town, Humak",
+      "coord_source": "osm:way/508430375",
+      "approximate": true
     },
     {
       "id": "lahore-high-court-rawalpindi-bench",
@@ -775,15 +865,6 @@
       "approximate": true
     },
     {
-      "id": "mandi-mor",
-      "name": "Mandi Mor",
-      "lat": 33.635313,
-      "lng": 73.033449,
-      "matched_name": "Mandi Mor",
-      "coord_source": "osm:node/278034983",
-      "approximate": true
-    },
-    {
       "id": "lalarukh-colony",
       "name": "Lalarukh Colony",
       "lat": 33.560025,
@@ -793,36 +874,19 @@
       "approximate": true
     },
     {
-      "id": "zero-point",
-      "name": "Zero Point",
-      "lat": 33.69433,
-      "lng": 73.06544,
-      "matched_name": "Zero Point",
-      "coord_source": "nominatim",
-      "approximate": true
-    },
-    {
-      "id": "rawal-dam-chowk",
-      "name": "Rawal Dam Chowk",
-      "lat": 33.68901,
-      "lng": 73.11043,
-      "matched_name": "Rawal Chowk",
-      "coord_source": "nominatim",
-      "approximate": true
-    },
-    {
-      "id": "narc-colony",
-      "name": "NARC Colony",
-      "lat": 33.6766,
-      "lng": 73.13064,
-      "matched_name": "NARC",
-      "coord_source": "nominatim",
-      "approximate": true
+      "id": "17-meel",
+      "name": "17 Meel",
+      "lat": 33.643362,
+      "lng": 73.200223,
+      "matched_name": "Satra Meel",
+      "coord_source": "osm:node/1668289477",
+      "approximate": false
     }
   ],
   "unresolved": [
     "Abasyn University",
     "Allergy Center",
+    "Arri Syedan",
     "CDA",
     "CDA Complaint Center",
     "IESCO",

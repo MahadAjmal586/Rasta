@@ -38,8 +38,21 @@ QUERY_HINTS: dict[str, list[str]] = {
     "Quaid-e-Azam University": ["Quaid-i-Azam University"],
     "COMSATS University": ["COMSATS University Islamabad"],
     "Islamabad Medical Complex": ["Islamabad Medical Complex NESCOM"],
+    "Rawat": ["Rawat Rawalpindi", "Rawat"],
+    "Saidpur Village": ["Saidpur Village Islamabad", "Saidpur"],
+    "Nilore": ["Nilore Islamabad", "Nilore"],
+    "B-17": ["B-17 Islamabad", "Multi Gardens B-17"],
+    "Taxila": ["Taxila"],
+    "Jilani Stop": ["Jilani Stop Islamabad", "Jilani Islamabad"],
+    "17 Meel": ["Satra Meel", "17 Meel Islamabad"],
+    "Media Town": ["Media Town Rawalpindi", "Media Town Islamabad"],
+    "Golra Sharif": ["Golra Sharif", "Golra Shareef"],
+    "Noon I-16": ["Noon Islamabad", "I-16 Islamabad"],
+    "Fateh Jang": ["Fateh Jang"],
+    "Humak": ["Humak Islamabad", "Humak"],
+    "Arri Syedan": ["Arri Syedan", "Ari Syedan"],
 }
-VIEWBOX = "72.80,33.80,73.30,33.45"  # west,north,east,south
+VIEWBOX = "72.55,33.95,73.50,33.35"  # west,north,east,south
 # Names whose Nominatim matches were checked by hand and found wrong: leave unresolved rather than guess.
 DO_NOT_GEOCODE = {"CDA", "IESCO", "Islamabad Medical Complex", "Park Enclave"}
 TRANSIT_TYPES = {"bus_station", "bus_stop", "station", "platform", "stop_position"}

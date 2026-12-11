@@ -3,7 +3,7 @@
   "lines": [
     {
       "id": "red",
-      "name": "Red Line Metrobus (Rawalpindi–Islamabad)",
+      "name": "Red Line Metrobus (Saddar–Pak Secretariat)",
       "mode": "metro",
       "operator": "Punjab Mass Transit Authority / CDA",
       "color": "#D32F2F",
@@ -12,7 +12,7 @@
       "headway_min": 5,
       "verified": true,
       "stations_complete": true,
-      "source_url": "https://en.wikipedia.org/wiki/Rawalpindi-Islamabad_Metrobus",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
       "stations": [
         "Saddar",
         "Marrir Chowk",
@@ -45,7 +45,65 @@
     },
     {
       "id": "orange",
-      "name": "Orange Line Metrobus (Peshawar Morr–New Islamabad Airport)",
+      "name": "Orange Line Route 04: N-5–New Islamabad Airport",
+      "mode": "metro",
+      "operator": "CDA / NRTC",
+      "color": "#F57C00",
+      "fare_pkr": 90,
+      "hours": "24 hours: every 30 min 06:00–22:00, every 60 min 22:00–06:00",
+      "headway_min": 30,
+      "verified": true,
+      "stations_complete": true,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stations": [
+        "N-5",
+        "New Islamabad Airport"
+      ],
+      "stops_source": "RWP-ISB Metro Buses Update 2026-12-11",
+      "ref": "O-4"
+    },
+    {
+      "id": "orange-1",
+      "ref": "O-1",
+      "name": "Orange Line Route 01: Gulberg–Rawat",
+      "mode": "metro",
+      "operator": "CDA / NRTC",
+      "color": "#F57C00",
+      "fare_pkr": null,
+      "hours": "check operator",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "Gulberg Greens",
+        "Rawat"
+      ]
+    },
+    {
+      "id": "orange-2",
+      "ref": "O-2",
+      "name": "Orange Line Route 02: Khanna Pul–Rawat",
+      "mode": "metro",
+      "operator": "CDA / NRTC",
+      "color": "#F57C00",
+      "fare_pkr": null,
+      "hours": "Every 45 min (Orange Bus Service)",
+      "headway_min": 45,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "Khanna Pul",
+        "Rawat"
+      ]
+    },
+    {
+      "id": "orange-3",
+      "ref": "O-3",
+      "name": "Orange Line Route 03: Faiz Ahmad Faiz–N-5",
       "mode": "metro",
       "operator": "CDA / NRTC",
       "color": "#F57C00",
@@ -54,35 +112,41 @@
       "headway_min": 10,
       "verified": true,
       "stations_complete": false,
-      "source_url": "https://www.dawn.com/news/1881713",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11; intermediate stops from Dawn (partial list)",
       "stations": [
+        "Faiz Ahmad Faiz",
         "Peshawar Morr",
         "NHA",
         "G-10",
         "Police Foundation",
         "NUST",
         "G-13 Golra",
-        "N-5",
-        "New Islamabad Airport"
+        "N-5"
       ],
-      "osm_relation": 13911250,
-      "stops_source": "Dawn (partial list)",
-      "ref": "O"
+      "shape_via": [
+        "Faiz Ahmad Faiz",
+        "NHA",
+        "G-10",
+        "Police Foundation",
+        "NUST",
+        "G-13 Golra",
+        "N-5"
+      ]
     },
     {
       "id": "green",
-      "name": "Green Line Metrobus (Peshawar Morr–Bhara Kahu)",
-      "mode": "metro",
+      "name": "Feeder FRG-01: PIMS–Bara Kahu",
+      "mode": "ebus",
       "operator": "CDA",
       "color": "#388E3C",
       "fare_pkr": null,
       "hours": "check operator",
       "headway_min": 10,
-      "verified": false,
+      "verified": true,
       "stations_complete": false,
-      "source_url": "https://www.incpak.com/info/islamabad-metro-bus-routes/",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
       "stations": [
-        "Peshawar Morr",
         "PIMS",
         "G-7/G-8",
         "CDA",
@@ -93,10 +157,9 @@
         "Shahdara",
         "Bhara Kahu"
       ],
-      "ref": "G",
-      "stops_source": "Unofficial: Bol News 2023 / INCPak stop names; order inferred from geography",
+      "ref": "FRG-01",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11; intermediate stops unofficial (INCPak)",
       "shape_via": [
-        "Peshawar Morr",
         "PIMS",
         "Aabpara",
         "Foreign Office",
@@ -105,18 +168,17 @@
     },
     {
       "id": "blue",
-      "name": "Blue Line Metrobus (Peshawar Morr–Gulberg)",
+      "name": "Blue Line Metrobus (PIMS–Gulberg)",
       "mode": "metro",
       "operator": "CDA",
       "color": "#1976D2",
       "fare_pkr": null,
       "hours": "check operator",
       "headway_min": 10,
-      "verified": false,
+      "verified": true,
       "stations_complete": false,
-      "source_url": "https://www.incpak.com/info/islamabad-metro-bus-routes/",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
       "stations": [
-        "Peshawar Morr",
         "PIMS",
         "Zero Point",
         "Shakarparian",
@@ -134,7 +196,6 @@
       "ref": "B",
       "stops_source": "Unofficial: Bol News 2023 / INCPak stop names; order inferred from geography",
       "shape_via": [
-        "Peshawar Morr",
         "PIMS",
         "Zero Point",
         "Faizabad",
@@ -146,7 +207,7 @@
     {
       "id": "isb-ebus-pims-bari-imam",
       "ref": "FR-4",
-      "name": "Islamabad Electric Feeder FR-4: PIMS Gate–Bari Imam (via Aabpara)",
+      "name": "Feeder FR-4: PIMS–Diplomatic Enclave Gate 4 (via Aabpara)",
       "mode": "ebus",
       "operator": "CDA",
       "color": "#00897B",
@@ -155,7 +216,7 @@
       "headway_min": null,
       "verified": true,
       "stations_complete": true,
-      "source_url": "https://www.dawn.com/news/1843227",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
       "stops_source": "OpenStreetMap route relation 18946704 (stop by stop)",
       "stations": [
         "PIMS Gate",
@@ -178,48 +239,45 @@
         "Radio Pakistan",
         "National Library",
         "Secretariat Police Station",
-        "Diplomatic Enclave Gate 4",
-        "Aiwan-e-Sadar Colony",
-        "Muslim Colony",
-        "Bari Imam"
+        "Diplomatic Enclave Gate 4"
       ],
       "osm_relation": 18946704
     },
     {
       "id": "isb-ebus-qau-bari-imam",
-      "ref": "FR-4A",
-      "name": "Islamabad Electric Feeder FR-4A: Quaid-e-Azam University–Bari Imam",
+      "ref": "FR-04A",
+      "name": "Feeder FR-04A: Malpur–Bari Imam",
       "mode": "ebus",
       "operator": "CDA",
       "color": "#26A69A",
       "fare_pkr": null,
       "hours": "check operator",
       "headway_min": null,
-      "verified": false,
+      "verified": true,
       "stations_complete": false,
-      "source_url": "https://www.incpak.com/info/islamabad-metro-bus-routes/",
-      "stops_source": "Endpoints only; road path from OpenStreetMap relation 19222651",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
       "stations": [
-        "Quaid-e-Azam University",
+        "Malpur",
         "Bari Imam"
-      ],
-      "osm_relation": 19222651
+      ]
     },
     {
       "id": "isb-ebus-sohan-nust",
-      "ref": "FR-1",
-      "name": "Islamabad Electric Feeder FR-1: Sohan–NUST",
+      "ref": "FR-01",
+      "name": "Feeder FR-01: Khanna Pul–NUST",
       "mode": "ebus",
       "operator": "CDA",
       "color": "#7B1FA2",
       "fare_pkr": null,
       "hours": "check operator",
       "headway_min": null,
-      "verified": false,
+      "verified": true,
       "stations_complete": false,
-      "source_url": "https://metro-status.com/feeder-metro-route/",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
       "stops_source": "Unofficial: metro-status.com stop list (June 2026)",
       "stations": [
+        "Khanna Pul",
         "Sohan",
         "Faizabad",
         "IJP Road",
@@ -241,27 +299,26 @@
     {
       "id": "isb-ebus-pims-secretariat",
       "ref": "FR-3A",
-      "name": "Islamabad Electric Feeder FR-3A: PIMS–Pak Secretariat (via Faisal Masjid)",
+      "name": "Feeder FR-3A: PIMS–Saidpur Village",
       "mode": "ebus",
       "operator": "CDA",
       "color": "#5E35B1",
       "fare_pkr": null,
       "hours": "check operator",
       "headway_min": null,
-      "verified": false,
+      "verified": true,
       "stations_complete": false,
-      "source_url": "https://www.incpak.com/info/islamabad-metro-bus-routes/",
-      "stops_source": "Endpoints and via point only",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
       "stations": [
         "PIMS",
-        "Faisal Masjid",
-        "Pak Secretariat"
+        "Saidpur Village"
       ]
     },
     {
       "id": "isb-ebus-pims-nust",
-      "ref": "FR-7",
-      "name": "Islamabad Electric Feeder FR-7: PIMS–NUST",
+      "ref": "FR-07",
+      "name": "Feeder FR-07: PIMS–G-10 Station",
       "mode": "ebus",
       "operator": "CDA",
       "color": "#8E24AA",
@@ -270,26 +327,26 @@
       "headway_min": null,
       "verified": true,
       "stations_complete": false,
-      "source_url": "https://www.dawn.com/news/1843227",
-      "stops_source": "Endpoints only",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
       "stations": [
         "PIMS",
-        "NUST"
+        "G-10"
       ]
     },
     {
       "id": "isb-ebus-tramri-pims",
       "ref": "FR-8A",
-      "name": "Islamabad Electric Feeder FR-8A: Tramri Chowk–PIMS",
+      "name": "Feeder FR-8A: PIMS–Tramri (via Aabpara)",
       "mode": "ebus",
       "operator": "CDA",
       "color": "#6D4C41",
       "fare_pkr": null,
       "hours": "check operator",
       "headway_min": null,
-      "verified": false,
+      "verified": true,
       "stations_complete": false,
-      "source_url": "https://metro-status.com/feeder-metro-route/",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
       "stops_source": "Unofficial: metro-status.com stop list (June 2026)",
       "stations": [
         "Tramri Chowk",
@@ -320,21 +377,250 @@
     },
     {
       "id": "isb-ebus-faizabad-pirwadhai",
-      "ref": "FR-9",
-      "name": "Islamabad Electric Feeder FR-9: Faizabad–Pirwadhai Morr",
+      "ref": "FR-09",
+      "name": "Feeder FR-09: Khanna Pul–Golra Mor Metro Station",
       "mode": "ebus",
       "operator": "CDA",
       "color": "#AD1457",
       "fare_pkr": null,
       "hours": "check operator",
       "headway_min": null,
-      "verified": false,
+      "verified": true,
       "stations_complete": false,
-      "source_url": "https://www.incpak.com/info/islamabad-metro-bus-routes/",
-      "stops_source": "Endpoints only (CDA, Dec 2024: stops at Faizabad Red Line station and Sohan)",
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
       "stations": [
+        "Khanna Pul",
+        "G-13 Golra"
+      ]
+    },
+    {
+      "id": "isb-fr-8b",
+      "ref": "FR-8B",
+      "name": "Feeder FR-8B: Khanna Pul–Nilore",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#6A1B9A",
+      "fare_pkr": null,
+      "hours": "check operator",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "Khanna Pul",
+        "Nilore"
+      ]
+    },
+    {
+      "id": "isb-fr-8c",
+      "ref": "FR-8C",
+      "name": "Feeder FR-8C: PIMS–Tramri (via Faizabad)",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#283593",
+      "fare_pkr": null,
+      "hours": "check operator",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "PIMS",
         "Faizabad",
-        "Pirwadhai Morr"
+        "Tramri Chowk"
+      ]
+    },
+    {
+      "id": "isb-fr-10",
+      "ref": "FR-10",
+      "name": "Feeder FR-10: Golra Mor–B-17–Taxila",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#00695C",
+      "fare_pkr": null,
+      "hours": "check operator",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "G-13 Golra",
+        "B-17",
+        "Taxila"
+      ]
+    },
+    {
+      "id": "isb-fr-14",
+      "ref": "FR-14",
+      "name": "Feeder FR-14: Mandi Mor–Bara Kahu",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#558B2F",
+      "fare_pkr": null,
+      "hours": "check operator",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "Mandi Mor",
+        "Bhara Kahu"
+      ]
+    },
+    {
+      "id": "isb-fr-14a",
+      "ref": "FR-14A",
+      "name": "Feeder FR-14A: Jilani Stop–17 Meel",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#827717",
+      "fare_pkr": null,
+      "hours": "check operator",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "Jilani Stop",
+        "17 Meel"
+      ]
+    },
+    {
+      "id": "isb-exr-16",
+      "ref": "EXR-16",
+      "name": "Express EXR-16: PIMS–Media Town",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#BF360C",
+      "fare_pkr": null,
+      "hours": "check operator",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "PIMS",
+        "Media Town"
+      ]
+    },
+    {
+      "id": "isb-fr-06",
+      "ref": "FR-06",
+      "name": "Trial FR-06: PIMS–Golra Sharif",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#4E342E",
+      "fare_pkr": null,
+      "hours": "Trial route",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "PIMS",
+        "Golra Sharif"
+      ]
+    },
+    {
+      "id": "isb-fr-11",
+      "ref": "FR-11",
+      "name": "Trial FR-11: Golra Mor–Noon (I-16)",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#37474F",
+      "fare_pkr": null,
+      "hours": "Trial route",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "G-13 Golra",
+        "Noon I-16"
+      ]
+    },
+    {
+      "id": "isb-fr-13",
+      "ref": "FR-13",
+      "name": "Trial FR-13: Golra Mor–Fateh Jang",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#1565C0",
+      "fare_pkr": null,
+      "hours": "Trial route",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "G-13 Golra",
+        "Fateh Jang"
+      ]
+    },
+    {
+      "id": "isb-fr-17",
+      "ref": "FR-17",
+      "name": "Trial FR-17: Humak–Arri Syedan",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#6D4C41",
+      "fare_pkr": null,
+      "hours": "Trial route",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "Humak",
+        "Arri Syedan"
+      ]
+    },
+    {
+      "id": "isb-st02",
+      "ref": "ST02",
+      "name": "Special trip ST02: PIMS–Shakarparian",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#2E7D32",
+      "fare_pkr": null,
+      "hours": "Sat–Sun 09:00–16:00 only",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "PIMS",
+        "Shakarparian"
+      ]
+    },
+    {
+      "id": "isb-fr-04b",
+      "ref": "FR-04B",
+      "name": "Special trip FR-04B: Diplomatic Enclave",
+      "mode": "ebus",
+      "operator": "CDA",
+      "color": "#880E4F",
+      "fare_pkr": 1500,
+      "hours": "Mon–Fri 07:00–16:00 only; fare 1500 PKR per person",
+      "headway_min": null,
+      "verified": true,
+      "stations_complete": false,
+      "source_url": "WhatsApp channel 'RWP - ISB Metro Buses Update', complete update 2026-12-11 06:00 (confirmed by user)",
+      "stops_source": "Endpoints from RWP-ISB Metro Buses Update 2026-12-11",
+      "stations": [
+        "Diplomatic Enclave Gate 4"
       ]
     },
     {
