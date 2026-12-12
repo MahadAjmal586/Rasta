@@ -45,6 +45,29 @@ def point_segment_distance_m(p: tuple[float, float], a: tuple[float, float], b: 
     return math.hypot(px - cx, py - cy)
 
 
+def nearest_on_polyline(
+    p: tuple[float, float], line: list[tuple[float, float]]
+) -> tuple[tuple[float, float], float]:
+    """Closest point to p on the polyline (all (lat, lng)) and its distance in metres."""
+    if not line:
+        return p, math.inf
+    if len(line) == 1:
+        return line[0], haversine_m(p[0], p[1], line[0][0], line[0][1])
+    lat0 = p[0]
+    px, py = _to_xy(*p, lat0)
+    best, best_d = line[0], math.inf
+    for a, b in zip(line, line[1:], strict=False):
+        ax, ay = _to_xy(*a, lat0)
+        bx, by = _to_xy(*b, lat0)
+        dx, dy = bx - ax, by - ay
+        seg2 = dx * dx + dy * dy
+        t = 0.0 if seg2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / seg2))
+        d = math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+        if d < best_d:
+            best_d, best = d, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+    return best, best_d
+
+
 def distance_to_polyline_m(p: tuple[float, float], line: list[tuple[float, float]]) -> float:
     if not line:
         return math.inf

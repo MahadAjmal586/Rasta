@@ -36,6 +36,7 @@ export default function MapView({
   markers = [],
   circles = [],
   fitTo,
+  padding,
   onMarkerPress,
   onLongPress,
   showsUserLocation,
@@ -83,13 +84,13 @@ export default function MapView({
     if (!fitTo?.length) return;
     const lngs = fitTo.map((p) => p.lng);
     const lats = fitTo.map((p) => p.lat);
-    const pad = fitTo.length === 1 ? 0.01 : 0; // a single point needs some area to fit
+    const pad = fitTo.length === 1 ? 0.006 : 0; // a single point needs some area to fit
     camera.current?.fitBounds(
       [Math.min(...lngs) - pad, Math.min(...lats) - pad, Math.max(...lngs) + pad, Math.max(...lats) + pad],
-      { padding: { top: 80, right: 40, bottom: 80, left: 40 }, duration: 600 },
+      { padding: padding ?? { top: 80, right: 40, bottom: 80, left: 40 }, duration: 600 },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitKey]);
+  }, [fitKey, padding?.bottom, padding?.top]);
 
   if (!ML) {
     return (

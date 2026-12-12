@@ -17,9 +17,13 @@ export type TransitLine = {
   stops_source: string | null;
   note: string | null;
   station_ids: string[];
+  /** What riders call it: "Red Line", "Orange O-4", "FR-8A". */
+  short_name: string;
   /** Road-following shape as [lat, lng] pairs; empty means draw straight between stops. */
   path: [number, number][];
   path_source: string | null;
+  /** Each stop's position on this line's shape, in station_ids order. */
+  stop_points: [number, number][];
 };
 
 export type Station = {
@@ -109,13 +113,27 @@ export type Place = {
   visit_min: number;
 };
 
+export type Travel = {
+  mode: 'walk' | 'taxi' | 'transit';
+  distance_m: number;
+  minutes: number;
+  summary: string;
+  line_ids: string[];
+};
+
+export type DayStop = { time: string; place: Place; duration_min: number; note: string; travel: Travel | null };
+
 export type DayPlan = {
   day: number;
   date: string;
   area: string;
-  stops: { time: string; place: Place; duration_min: number; note: string }[];
+  stops: DayStop[];
   lunch: Place | null;
   dinner: Place | null;
+  lunch_time: string | null;
+  dinner_time: string | null;
+  end_time: string | null;
+  total_km: number;
 };
 
 export type Itinerary = { days: DayPlan[]; notes: string[]; generated_by: 'gemini' | 'rules' };

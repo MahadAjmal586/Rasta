@@ -145,6 +145,39 @@ def test_device_token_validation(client):
 def test_hosted_postgres_urls_use_psycopg_driver():
     from app.core.db import normalize_db_url
 
-    assert normalize_db_url("postgres://u:p@h/db?sslmode=require") == "postgresql+psycopg://u:p@h/db?sslmode=require"
+    assert (
+        normalize_db_url("postgres://u:p@h/db?sslmode=require")
+        == "postgresql+psycopg://u:p@h/db?sslmode=require"
+    )
     assert normalize_db_url("postgresql://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
     assert normalize_db_url("sqlite:///x.db") == "sqlite:///x.db"
+
+
+def _report(client, reporter="dev-a", kind="closure", lat=33.6938, lng=73.0652):
+    r = client.post("/alerts/report", json={"lat": lat, "lng": lng, "kind": kind, "reporter": reporter})
+    assert r.status_code == 201
+    return r.json()
+
+
+def test_one_person_cannot_confirm_their_own_report(client):
+    inc = _report(client)
+    again = _report(client)  # same device reporting the same thing again
+    assert again["id"] == inc["id"] and again["reports"] == 1 and again["confidence"] == inc["confidence"]
+    client.post(f"/alerts/{inc['id']}/vote", json={"up": True, "voter": "dev-a"})
+    assert client.get("/alerts").json() == []
+
+
+def test_each_voter_counts_once_and_can_change_their_vote(client):
+    inc = _report(client)
+    for _ in range(3):
+        out = client.post(f"/alerts/{inc['id']}/vote", json={"up": True, "voter": "dev-b"}).json()
+    assert out["upvotes"] == 1
+    out = client.post(f"/alerts/{inc['id']}/vote", json={"up": False, "voter": "dev-b"}).json()
+    assert (out["upvotes"], out["downvotes"]) == (0, 1)
+
+
+def test_enough_cleared_votes_take_an_alert_down(client):
+    inc = _report(client)
+    for voter in ("x", "y", "z"):
+        client.post(f"/alerts/{inc['id']}/vote", json={"up": False, "voter": voter})
+    assert client.get("/alerts", params={"include_unconfirmed": True}).json() == []

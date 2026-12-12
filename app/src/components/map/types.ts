@@ -10,6 +10,8 @@ export type MapViewProps = {
   circles?: MapCircle[];
   /** Fit the camera to these points whenever the list changes. */
   fitTo?: LatLng[];
+  /** Screen space (px) kept clear when fitting, e.g. for a panel over the bottom of the map. */
+  padding?: { top: number; right: number; bottom: number; left: number };
   onMarkerPress?: (id: string) => void;
   onLongPress?: (point: LatLng) => void;
   showsUserLocation?: boolean;

@@ -9,6 +9,7 @@ from collections.abc import Callable
 import httpx
 from sqlmodel import Session, select
 
+from app.core.http import async_client
 from app.models.device import Device
 from app.models.incident import IncidentOut
 
@@ -20,7 +21,7 @@ PUSH_BATCH = 100
 class Notifier:
     def __init__(self, session_factory: Callable[[], Session], client: httpx.AsyncClient | None = None):
         self.session_factory = session_factory
-        self.client = client or httpx.AsyncClient(timeout=10)
+        self.client = client or async_client(timeout=10)
         self._subscribers: set[asyncio.Queue[IncidentOut]] = set()
 
     def subscribe(self) -> asyncio.Queue[IncidentOut]:

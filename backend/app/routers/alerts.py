@@ -64,6 +64,9 @@ async def report(
 ) -> IncidentOut:
     if not in_service_area(body.lat, body.lng):
         raise AppError("out_of_area", "Reports are only accepted for Islamabad and Rawalpindi", 422)
+    dup = repo.find_duplicate(session, kind=body.kind, lat=body.lat, lng=body.lng)
+    if dup is not None and dup.id is not None and repo.voter_action(session, dup.id, body.reporter):
+        return IncidentOut.of(dup)  # same person again: one report per person
     near = net.nearest(body.lat, body.lng, limit=1, max_m=2000)
     area = near[0][0].name if near else "reported location"
     incident = Incident(
@@ -80,6 +83,7 @@ async def report(
     )
     saved, _ = repo.upsert(session, incident)
     out = IncidentOut.of(saved)
+    repo.record_voter(session, out.id, body.reporter, "report")
     await notifier.publish(out)
     return out
 
@@ -92,7 +96,7 @@ async def vote(
     notifier: Notifier = Depends(get_notifier),
 ) -> IncidentOut:
     before = repo.get(session, incident_id).confirmed
-    out = IncidentOut.of(repo.vote(session, incident_id, up=body.up))
+    out = IncidentOut.of(repo.vote(session, incident_id, up=body.up, voter=body.voter))
     if out.confirmed and not before:
         await notifier.publish(out)
     return out

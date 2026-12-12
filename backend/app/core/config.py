@@ -20,9 +20,15 @@ class Settings(BaseSettings):
     # Nominatim's usage policy requires a descriptive User-Agent. Keep it generic (no personal data).
     maps_user_agent: str = "Raasta-TwinCities-Transit/1.0 (OpenStreetMap-based; non-commercial)"
 
+    # Proxy for every outbound request (Gemini, OSM, news feeds, push). Empty: auto (PythonAnywhere's proxy when
+    # running there, otherwise direct). "none" forces direct connections.
+    outbound_proxy: str = ""
+
     # Gemini
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
+    # Used when the main model is rate-limited or unavailable (separate free-tier quota).
+    gemini_fallback_model: str = "gemini-2.5-flash"
 
     # Incident ingestion
     enable_scheduler: bool = True

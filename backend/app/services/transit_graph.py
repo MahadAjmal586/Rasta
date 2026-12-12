@@ -12,7 +12,7 @@ from pathlib import Path
 
 from app.core.config import DATA_DIR
 from app.core.errors import NotFoundError
-from app.core.geo import haversine_m, point_segment_distance_m
+from app.core.geo import haversine_m, nearest_on_polyline, point_segment_distance_m
 from app.models.transit import Journey, Leg, Station, TransitLine, TransitLineDetail
 
 WALK_M_PER_MIN = 80.0
@@ -25,7 +25,13 @@ MAX_ACCESS_TAXI_M = 5000.0
 TAXI_M_PER_MIN = 300.0  # ~18 km/h in city traffic
 TAXI_PICKUP_MIN = 5.0
 TRANSFER_WALK_M = 800.0
-STOP_SNAP_SLACK_M = 60.0  # when placing stops on a line's shape, prefer the earliest point this close to the best
+STOP_SNAP_SLACK_M = (
+    60.0  # when placing stops on a line's shape, prefer the earliest point this close to the best
+)
+# Station dots are moved onto the drawn line so they sit on it. A surveyed position moves only this far
+# (further means the shape, not the stop, is off); a stop marked approximate is a rough guess, so it always snaps.
+SNAP_SURVEYED_M = 200.0
+SNAP_APPROXIMATE_M = 5000.0
 
 LatLng = tuple[float, float]
 
@@ -36,6 +42,16 @@ class Avoid:
     lng: float
     radius_m: float
     label: str = ""
+
+
+def line_label(line: TransitLine) -> str:
+    """Short name riders use: "Red Line", "Orange O-4", "FR-8A"."""
+    if line.mode == "metro":
+        base = line.name.split(" (")[0].split(":")[0].replace(" Metrobus", "")
+        if base.startswith("Orange Line Route") and line.ref:
+            return f"Orange {line.ref}"
+        return base
+    return line.ref or line.name.split(":")[0]
 
 
 def slug(name: str) -> str:
@@ -68,6 +84,39 @@ def _stop_indices(path: list[LatLng], stops: list[Station]) -> list[int]:
         out.append(start + k)
         start += k
     return out
+
+
+def _line_stop_points(line: TransitLine, stations: dict[str, Station]) -> list[tuple[float, float]]:
+    """Each stop placed on this line's own shape (a station shared with another line may sit on that one)."""
+    out = []
+    for sid in line.station_ids:
+        st = stations[sid]
+        if len(line.path) >= 2:
+            (lat, lng), d = nearest_on_polyline((st.lat, st.lng), line.path)
+            if d <= (SNAP_APPROXIMATE_M if st.approximate else SNAP_SURVEYED_M):
+                out.append((round(lat, 6), round(lng, 6)))
+                continue
+        out.append((st.lat, st.lng))
+    return out
+
+
+def _snap_stations_to_lines(lines: list[TransitLine], stations: dict[str, Station]) -> None:
+    """Put each station on the nearest road shape among the lines that serve it (see SNAP_* above)."""
+    paths = {line.id: line.path for line in lines if len(line.path) >= 2}
+    for st in stations.values():
+        best: tuple[tuple[float, float], float] | None = None
+        for lid in st.line_ids:
+            if lid in paths:
+                hit = nearest_on_polyline((st.lat, st.lng), paths[lid])
+                if best is None or hit[1] < best[1]:
+                    best = hit
+        if best is None:
+            continue
+        (lat, lng), d = best
+        if d <= (SNAP_APPROXIMATE_M if st.approximate else SNAP_SURVEYED_M):
+            st.lat, st.lng = round(lat, 6), round(lng, 6)
+    for line in lines:
+        line.stop_points = _line_stop_points(line, stations)
 
 
 class TransitNetwork:
@@ -129,9 +178,11 @@ class TransitNetwork:
                     path_source=shape.get("source"),
                 ).model_copy(update={"stations_complete": raw["stations_complete"] and all_resolved})
             )
+            lines[-1].short_name = line_label(lines[-1])
             for sid in station_ids:
                 if raw["id"] not in stations[sid].line_ids:
                     stations[sid].line_ids.append(raw["id"])
+        _snap_stations_to_lines(lines, stations)
         return cls(lines, stations)
 
     # ---- lookups -------------------------------------------------------

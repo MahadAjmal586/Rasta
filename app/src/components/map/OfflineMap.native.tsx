@@ -151,6 +151,53 @@ export default function OfflineMap({
         </GeoJSONSource>
       ) : null}
 
+      {layers.incidents ? (
+        <GeoJSONSource id="raasta-incidents" data={layers.incidents as never}>
+          <Layer
+            id="raasta-incident-dots"
+            type="circle"
+            paint={{
+              'circle-radius': 9,
+              'circle-color': [
+                'match',
+                ['get', 'severity'],
+                'high',
+                colors.danger,
+                'medium',
+                colors.warning,
+                colors.info,
+              ] as never,
+              'circle-stroke-color': colors.surface,
+              'circle-stroke-width': 2,
+            }}
+          />
+          <Layer
+            id="raasta-incident-mark"
+            type="symbol"
+            layout={{ 'text-field': '!', 'text-font': ['Noto Sans Bold'] as never, 'text-size': 12, 'text-allow-overlap': true }}
+            paint={{ 'text-color': colors.surface }}
+          />
+        </GeoJSONSource>
+      ) : null}
+
+      {layers.attractions ? (
+        <GeoJSONSource id="raasta-attraction-names" data={layers.attractions as never}>
+          <Layer
+            id="raasta-attraction-labels"
+            type="symbol"
+            minzoom={12}
+            layout={{
+              'text-field': ['get', 'name'] as never,
+              'text-font': ['Noto Sans Bold'] as never,
+              'text-size': 11,
+              'text-offset': [0, 1.2] as never,
+              'text-anchor': 'top',
+            }}
+            paint={{ 'text-color': colors.ink, 'text-halo-color': colors.surface, 'text-halo-width': 1.5 }}
+          />
+        </GeoJSONSource>
+      ) : null}
+
       {layers.trip ? (
         <GeoJSONSource id="raasta-trip" data={layers.trip as never}>
           <Layer

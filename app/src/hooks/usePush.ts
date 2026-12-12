@@ -26,6 +26,8 @@ export function usePushRegistration() {
         if (Platform.OS === 'android') {
           await Notifications.setNotificationChannelAsync('alerts', {
             name: 'Road alerts',
+            // Re-exported from a .d.ts barrel that eslint-plugin-import can't follow; tsc resolves it fine.
+            // eslint-disable-next-line import/namespace
             importance: Notifications.AndroidImportance.HIGH,
           });
         }

@@ -40,13 +40,33 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(0, 'network', "Can't reach the Raasta server. Check your connection.");
   }
   const text = await res.text();
-  const body = text ? JSON.parse(text) : null;
+  let body: any = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    // An HTML error page from a proxy or host: report the status instead of a JSON parse error.
+    if (!res.ok) throw new ApiError(res.status, 'error', `The server returned an error (${res.status}).`);
+    throw new ApiError(res.status, 'bad_response', 'The server sent something unexpected.');
+  }
   if (!res.ok) {
     const err = body?.error;
     const detail = Array.isArray(body?.detail) ? body.detail[0]?.msg : undefined;
-    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? detail ?? `Request failed (${res.status})`);
+    throw new ApiError(res.status, err?.code ?? 'error', friendly(err?.code, err?.message) ?? detail ?? `Request failed (${res.status})`);
   }
   return body as T;
+}
+
+/** Plain words for server errors that would otherwise show raw upstream text. */
+function friendly(code?: string, message?: string): string | undefined {
+  if (code !== 'upstream_error' || !message) return message;
+  const service = message.split(':')[0];
+  const what: Record<string, string> = {
+    gemini: 'The assistant',
+    osm_places: 'Place search',
+    osm_routes: 'Car routing',
+    osrm_routes: 'Car routing',
+  };
+  return `${what[service] ?? 'An online service'} isn’t reachable right now. Please try again in a minute.`;
 }
 
 const post = <T>(path: string, data: unknown) => request<T>(path, { method: 'POST', body: JSON.stringify(data) });
@@ -58,8 +78,9 @@ export const api = {
   transitGeojson: () => request<GeoJSON>('/transit/geojson'),
   alerts: (includeUnconfirmed = false) =>
     request<Incident[]>(`/alerts?include_unconfirmed=${includeUnconfirmed}`),
-  report: (r: { lat: number; lng: number; kind: IncidentKind; note: string }) => post<Incident>('/alerts/report', r),
-  vote: (id: number, up: boolean) => post<Incident>(`/alerts/${id}/vote`, { up }),
+  report: (r: { lat: number; lng: number; kind: IncidentKind; note: string; reporter?: string }) =>
+    post<Incident>('/alerts/report', r),
+  vote: (id: number, up: boolean, voter?: string) => post<Incident>(`/alerts/${id}/vote`, { up, voter }),
   drive: (origin: LatLng, destination: LatLng) => post<DrivePlan>('/routes/drive', { origin, destination }),
   transit: (origin: LatLng, destination: LatLng) => post<Journey>('/routes/transit', { origin, destination }),
   autocomplete: (q: string) =>

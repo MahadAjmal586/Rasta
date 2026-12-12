@@ -1,5 +1,4 @@
 import * as maplibregl from 'maplibre-gl';
-type GeoJSONSource = maplibregl.GeoJSONSource;
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,16 +7,16 @@ import { colors, TWIN_CITIES } from '../../theme';
 import type { LatLng } from '../../types';
 import { OPENFREEMAP_STYLE, type MapCircle, type MapViewProps } from './types';
 
+type GeoJSONSource = maplibregl.GeoJSONSource;
+
 // MapLibre loads its tile worker from next to its own module. In an exported web build everything is bundled
 // into /_expo/static/js/web/, where no worker file exists, so the base map never draws. The build copies the
 // worker to public/ (served at the site root, e.g. /Rasta/maplibre-gl-worker.mjs); point MapLibre at it.
-// Dev mode (Metro on :8081) has no /_expo/ scripts and keeps MapLibre's default.
+// Metro in dev serves public/ at the origin too, and MapLibre's default path doesn't exist there either.
 if (typeof document !== 'undefined') {
   const bundle = document.querySelector<HTMLScriptElement>('script[src*="/_expo/static/js/"]');
-  if (bundle) {
-    const siteRoot = bundle.src.slice(0, bundle.src.indexOf('/_expo/'));
-    maplibregl.setWorkerUrl(`${siteRoot}/maplibre-gl-worker.mjs`);
-  }
+  const siteRoot = bundle ? bundle.src.slice(0, bundle.src.indexOf('/_expo/')) : window.location.origin;
+  maplibregl.setWorkerUrl(`${siteRoot}/maplibre-gl-worker.mjs`);
 }
 
 /** Web map: free OpenStreetMap vector tiles (OpenFreeMap) via MapLibre GL. No API key needed. */
@@ -43,11 +42,13 @@ function circlePolygon(c: MapCircle): number[][] {
   return pts;
 }
 
-function LibreWebMap({ lines = [], markers = [], circles = [], fitTo, onMarkerPress, onLongPress }: MapViewProps) {
+function LibreWebMap({ lines = [], markers = [], circles = [], fitTo, padding, onMarkerPress, onLongPress }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const handlers = useRef({ onMarkerPress, onLongPress });
-  handlers.current = { onMarkerPress, onLongPress };
+  useEffect(() => {
+    handlers.current = { onMarkerPress, onLongPress };
+  });
   const [ready, setReady] = useState(false);
   const fitKey = fitKeyOf(fitTo);
 
@@ -118,7 +119,12 @@ function LibreWebMap({ lines = [], markers = [], circles = [], fitTo, onMarkerPr
       setReady(true);
     });
     mapRef.current = map;
-    return () => map.remove();
+    const resize = new ResizeObserver(() => map.resize());
+    resize.observe(container.current);
+    return () => {
+      resize.disconnect();
+      map.remove();
+    };
   }, []);
 
   const data = useMemo(
@@ -169,9 +175,10 @@ function LibreWebMap({ lines = [], markers = [], circles = [], fitTo, onMarkerPr
     if (!map || !ready || !fitTo?.length) return;
     const b = new maplibregl.LngLatBounds();
     fitTo.forEach((p) => b.extend([p.lng, p.lat]));
-    map.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 });
+    // One point (a place, an alert) gets a little street context rather than a building-level zoom.
+    map.fitBounds(b, { padding: padding ?? 60, maxZoom: fitTo.length === 1 ? 14.5 : 15, duration: 600 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitKey, ready]);
+  }, [fitKey, ready, padding?.bottom, padding?.top]);
 
   return <div ref={container} style={{ width: '100%', height: '100%' }} />;
 }

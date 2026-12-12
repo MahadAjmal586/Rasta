@@ -76,6 +76,10 @@ class Extractor:
         self.llm = llm
 
     async def extract(self, item: RawItem, *, allow_llm: bool = True) -> ExtractedIncident | None:
+        # News feeds are mostly not about traffic. Only posts that mention a disruption go to Gemini; sending every
+        # post used up the free daily quota and then the Ask tab failed too.
+        if not any(pat.search(item.text) for _, pat in KIND_PATTERNS):
+            return None
         if self.llm and allow_llm:
             try:
                 res = await self.llm.generate_json(f"Post:\n{item.text}", ExtractedIncident, system=SYSTEM)

@@ -40,8 +40,7 @@
         "Pak Secretariat"
       ],
       "stops_source": "Wikipedia station list",
-      "ref": "R",
-      "shape": "straight"
+      "ref": "R"
     },
     {
       "id": "orange",

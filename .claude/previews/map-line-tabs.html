@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map top bar: line tabs</title>
+<style>
+  /* Tokens from app/src/theme.ts (Metrobus signage: flat, 1px rules, square bullets, no pills) */
+  :root {
+    --paper: #F4F2EC; --paper-deep: #E8E5DC; --surface: #FFFFFF; --tint: #E3EEE6;
+    --brand: #1E5A3A; --brand-soft: #6FA383; --ink: #16201B; --ink-soft: #4A5650; --rule: #D9D5CA;
+    --red: #D32F2F; --orange: #F57C00; --blue: #1976D2;
+    --r-sm: 3px; --r-md: 4px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--paper); color: var(--ink); }
+  #screen { max-width: 430px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); }
+
+  #topbar { background: var(--ink); padding: 8px 16px 0; }
+  #where { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: var(--r-md); padding: 12px; }
+  #where svg { flex: none; }
+  #where span { font-size: 15px; color: var(--ink-soft); }
+
+  /* Line tabs: one tab per line, not per route */
+  #line-tabs { display: flex; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+  #line-tabs::-webkit-scrollbar { display: none; }
+  .line-tab { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border: 0; border-bottom: 3px solid transparent;
+              background: none; font-weight: 600; font-size: 13px; line-height: 1; font-family: inherit; color: rgba(255,255,255,.7); white-space: nowrap; cursor: pointer; }
+  .line-tab.on { border-bottom-color: #fff; color: #fff; }
+  .line-tab .count { font-weight: 500; font-size: 11px; color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
+  .bullet { width: 18px; height: 18px; border-radius: var(--r-sm); display: inline-flex; align-items: center; justify-content: center;
+            color: #fff; font-weight: 800; font-size: 11px; flex: none; }
+
+  /* Route row: appears only when a line with several routes is selected */
+  #route-row { background: var(--surface); border-bottom: 1px solid var(--rule); display: flex; overflow-x: auto; scrollbar-width: none; }
+  #route-row[hidden] { display: none; }
+  .route { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; border: 0; border-right: 1px solid var(--rule);
+           background: none; text-align: left; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .route .ref { font-size: 11px; font-weight: 800; letter-spacing: .6px; color: var(--ink-soft); text-transform: uppercase; }
+  .route .ends { font-size: 13px; color: var(--ink); }
+  .route .meta { font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .route.on { background: var(--tint); box-shadow: inset 0 -3px 0 var(--brand); }
+  .route.on .ref { color: var(--brand); }
+
+  /* Map stand-in */
+  #map { flex: 1; position: relative; min-height: 560px; background:
+          linear-gradient(90deg, transparent 49.6%, #e6e1d5 49.6%, #e6e1d5 50.4%, transparent 50.4%) 0 0 / 64px 64px,
+          linear-gradient(0deg, transparent 49.6%, #e6e1d5 49.6%, #e6e1d5 50.4%, transparent 50.4%) 0 0 / 64px 64px, var(--paper-deep); }
+  #legend { position: absolute; left: 12px; top: 12px; display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--rule);
+            border-radius: var(--r-md); padding: 6px 10px; font-size: 12px; color: var(--ink-soft); }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #tabbar { display: flex; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--rule); padding: 8px 0 14px; }
+  #tabbar span { font-size: 11px; color: var(--ink-soft); }
+  #tabbar span.on { color: var(--brand); font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="screen">
+  <header id="topbar">
+    <div id="where" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A5650" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Where to go?</span>
+    </div>
+    <nav id="line-tabs" role="tablist">
+      <button class="line-tab" data-line="all" role="tab">All</button>
+      <button class="line-tab" data-line="red" role="tab"><span class="bullet" style="background:var(--red)">R</span>Red</button>
+      <button class="line-tab on" data-line="orange" role="tab"><span class="bullet" style="background:var(--orange)">O</span>Orange <span class="count">4</span></button>
+      <button class="line-tab" data-line="blue" role="tab"><span class="bullet" style="background:var(--blue)">B</span>Blue</button>
+      <button class="line-tab" data-line="ebus" role="tab"><span class="bullet" style="background:var(--brand-soft)">E</span>Feeders <span class="count">20</span></button>
+    </nav>
+  </header>
+
+  <div id="route-row" role="tablist" aria-label="Orange routes">
+    <button class="route on" data-route="all"><span class="ref">All routes</span><span class="ends">Orange Line</span><span class="meta">4 routes</span></button>
+    <button class="route" data-route="o1"><span class="ref">O-1</span><span class="ends">Gulberg → Rawat</span><span class="meta">check operator</span></button>
+    <button class="route" data-route="o2"><span class="ref">O-2</span><span class="ends">Khanna Pul → Rawat</span><span class="meta">every 45 min</span></button>
+    <button class="route" data-route="o3"><span class="ref">O-3</span><span class="ends">Faiz Ahmad Faiz → N-5</span><span class="meta">every 10 min</span></button>
+    <button class="route" data-route="o4"><span class="ref">O-4</span><span class="ends">N-5 → Airport</span><span class="meta">24 h · Rs 90</span></button>
+  </div>
+
+  <main id="map">
+    <svg viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
+      <path id="ln-o3" d="M300 120 L240 170 L170 230 L110 280 L60 330" stroke="#F57C00" stroke-width="5" fill="none"/>
+      <path id="ln-o4" d="M60 330 L30 420" stroke="#F57C00" stroke-width="5" fill="none"/>
+      <path id="ln-o1" d="M360 300 L330 400 L300 520" stroke="#F57C00" stroke-width="5" fill="none"/>
+      <path id="ln-o2" d="M280 290 L300 410 L300 520" stroke="#F57C00" stroke-width="5" fill="none"/>
+    </svg>
+    <div id="legend"><span>━ Confirmed</span><span>┅ Unconfirmed</span></div>
+  </main>
+
+  <footer id="tabbar"><span class="on">Map</span><span>Alerts</span><span>Ask</span><span>Route</span><span>Trip</span><span>Offline</span></footer>
+</div>
+<script>
+  const tabs = document.querySelectorAll('.line-tab');
+  const row = document.getElementById('route-row');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.toggle('on', x === t));
+    row.hidden = t.dataset.line !== 'orange';
+  }));
+  const routes = document.querySelectorAll('.route');
+  routes.forEach(r => r.addEventListener('click', () => {
+    routes.forEach(x => x.classList.toggle('on', x === r));
+    const pick = r.dataset.route;
+    ['o1', 'o2', 'o3', 'o4'].forEach(id => {
+      document.getElementById('ln-' + id).style.opacity = (pick === 'all' || pick === id) ? 1 : 0.15;
+    });
+  }));
+</script>
+</body>
+</html>

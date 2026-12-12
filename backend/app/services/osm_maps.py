@@ -23,6 +23,7 @@ from pydantic import BaseModel
 from app.core.config import get_settings
 from app.core.errors import UpstreamError
 from app.core.geo import TWIN_CITIES_BBOX, LatLng, in_service_area
+from app.core.http import async_client
 
 log = logging.getLogger(__name__)
 
@@ -52,9 +53,7 @@ class OsmMaps:
         s = get_settings()
         self.osrm_url = s.osrm_url.rstrip("/")
         self.nominatim_url = s.nominatim_url.rstrip("/")
-        self.client = client or httpx.AsyncClient(
-            timeout=12, headers={"User-Agent": s.maps_user_agent}
-        )
+        self.client = client or async_client(timeout=12, headers={"User-Agent": s.maps_user_agent})
         self._cache: dict[str, tuple[float, Any]] = {}
 
     async def _get(self, service: str, url: str, params: dict) -> Any:

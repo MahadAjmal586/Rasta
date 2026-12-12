@@ -17,6 +17,7 @@ import feedparser
 import httpx
 
 from app.core.db import utcnow
+from app.core.http import async_client
 
 log = logging.getLogger(__name__)
 
@@ -68,7 +69,7 @@ class RssNewsSource:
 
     def __init__(self, feeds: list[str], client: httpx.AsyncClient | None = None):
         self.feeds = feeds
-        self.client = client or httpx.AsyncClient(timeout=10, headers={"User-Agent": USER_AGENT})
+        self.client = client or async_client(timeout=10, headers={"User-Agent": USER_AGENT})
 
     async def fetch(self) -> list[RawItem]:
         items: list[RawItem] = []
@@ -101,7 +102,7 @@ class InstagramOfficialSource:
         self, access_token: str, ig_user_id: str, handles: list[str], client: httpx.AsyncClient | None = None
     ):
         self.token, self.user_id, self.handles = access_token, ig_user_id, handles
-        self.client = client or httpx.AsyncClient(timeout=10)
+        self.client = client or async_client(timeout=10)
 
     async def fetch(self) -> list[RawItem]:
         if not (self.token and self.user_id and self.handles):

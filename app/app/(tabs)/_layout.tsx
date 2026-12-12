@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Compass, Download, Map as MapIcon, MessageSquare, Navigation, TriangleAlert } from 'lucide-react-native';
+import { Compass, Download, Map as MapIcon, MessageSquare, TriangleAlert } from 'lucide-react-native';
 import type { ComponentProps, ComponentType } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -13,7 +13,6 @@ const TABS: { name: string; title: string; icon: Icon }[] = [
   { name: 'index', title: 'Map', icon: MapIcon },
   { name: 'alerts', title: 'Alerts', icon: TriangleAlert },
   { name: 'ask', title: 'Ask', icon: MessageSquare },
-  { name: 'route', title: 'Route', icon: Navigation },
   { name: 'trip', title: 'Trip', icon: Compass },
   { name: 'offline', title: 'Offline', icon: Download },
 ];

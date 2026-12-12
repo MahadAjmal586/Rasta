@@ -19,15 +19,26 @@ from pydantic import BaseModel
 
 from app.core.config import DATA_DIR
 from app.core.geo import LatLng, haversine_m, in_service_area
-from app.models.trip import DayPlan, Itinerary, Place, Stop, TripRequest
+from app.models.trip import DayPlan, Itinerary, Place, Stop, Travel, TripRequest
 from app.services.llm import JsonModel, get_llm
 from app.services.osm_maps import OsmMaps, get_maps
+from app.services.transit_graph import TransitNetwork, get_network, line_label
 
 log = logging.getLogger(__name__)
 
 STOPS_PER_DAY = {"relaxed": 2, "normal": 3, "packed": 5}
 DAY_START = {"relaxed": (10, 0), "normal": (9, 30), "packed": (8, 30)}
-TRAVEL_MIN = 25
+WALK_MAX_M = 1200  # closer than this: walk
+WALK_M_PER_MIN = 75
+TAXI_M_PER_MIN = 300  # ~18 km/h in city traffic, on a road ~1.3x the straight line
+TAXI_PICKUP_MIN = 6
+ROAD_FACTOR = 1.3
+TRANSIT_SLOWER_OK = (
+    1.6  # take the metro/bus if it is at most this much slower than a taxi (it costs far less)
+)
+LUNCH_FROM = 12 * 60 + 30
+MEAL_MIN = 60
+DINNER_AT = 19 * 60 + 30
 MEAL_RADIUS_M = 2500
 MIN_RESTAURANT_RATING = 4.2
 MIN_RESTAURANT_REVIEWS = 100
@@ -158,17 +169,71 @@ def nearest_neighbour_order(places: list[Place], start: tuple[float, float] | No
     return out
 
 
+def _hhmm(minutes: int) -> str:
+    minutes = max(0, min(minutes, 23 * 60 + 59))
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def _fmt_m(m: float) -> str:
+    return f"{round(m / 10) * 10:.0f} m" if m < 1000 else f"{m / 1000:.1f} km"
+
+
 class TripPlanner:
-    def __init__(self, curated: list[Place], maps: OsmMaps | None = None, llm: JsonModel | None = None):
+    def __init__(
+        self,
+        curated: list[Place],
+        maps: OsmMaps | None = None,
+        llm: JsonModel | None = None,
+        network: TransitNetwork | None = None,
+    ):
         self.curated = curated
         self.maps = maps
         self.llm = llm
+        self.network = network
+
+    def travel(self, a: tuple[float, float], b: tuple[float, float]) -> Travel:
+        """Walk when close; otherwise metro/bus when it is not much slower than a taxi; otherwise taxi."""
+        d = haversine_m(a[0], a[1], b[0], b[1])
+        if d <= WALK_MAX_M:
+            return Travel(
+                mode="walk",
+                distance_m=round(d),
+                minutes=max(1, round(d / WALK_M_PER_MIN)),
+                summary=f"Walk {_fmt_m(d)}",
+            )
+        road = d * ROAD_FACTOR
+        taxi_min = round(road / TAXI_M_PER_MIN + TAXI_PICKUP_MIN)
+        taxi = Travel(
+            mode="taxi", distance_m=round(road), minutes=taxi_min, summary=f"Taxi or rickshaw, {_fmt_m(road)}"
+        )
+        if self.network is None:
+            return taxi
+        try:
+            j = self.network.journey(a[0], a[1], b[0], b[1])
+        except Exception:  # noqa: BLE001 - no station nearby / no route: a taxi it is
+            return taxi
+        rides = [leg for leg in j.legs if leg.type == "ride"]
+        if not rides or j.total_minutes > taxi_min * TRANSIT_SLOWER_OK:
+            return taxi
+        parts = []
+        for leg in rides:
+            line = self.network.lines.get(leg.line_id or "")
+            name = line_label(line) if line else (leg.line_name or "Bus")
+            n = len(leg.stops) - 1
+            parts.append(f"{name}: {leg.from_name} to {leg.to_name} ({n} stop{'' if n == 1 else 's'})")
+        return Travel(
+            mode="transit",
+            distance_m=round(sum(leg.distance_m for leg in j.legs)),
+            minutes=round(j.total_minutes),
+            summary=" then ".join(parts),
+            line_ids=[leg.line_id for leg in rides if leg.line_id],
+        )
 
     @classmethod
     def load(cls, path: Path | None = None) -> TripPlanner:
         path = path or DATA_DIR / "attractions.json"
         raw = json.loads(path.read_text())["places"] if path.exists() else []
-        return cls([Place(**p) for p in raw], get_maps(), get_llm())
+        return cls([Place(**p) for p in raw], get_maps(), get_llm(), get_network())
 
     async def candidates(self, req: TripRequest) -> list[Place]:
         interests = set(req.interests) or set(INTEREST_QUERIES)
@@ -250,20 +315,38 @@ class TripPlanner:
                 log.warning("trip.llm_polish_failed error=%s", exc)
         return itinerary
 
-    @staticmethod
-    def _timed_stops(req: TripRequest, ordered: list[Place]) -> list[Stop]:
+    def _timed_stops(
+        self, req: TripRequest, ordered: list[Place]
+    ) -> tuple[list[Stop], str | None, int, float]:
+        """Clock the day: travel to each stop, visit it, and fit lunch in once it is past 12:30.
+        Returns (stops, lunch time, end of the last visit in minutes, km travelled)."""
         h, m = DAY_START[req.pace]
         clock = h * 60 + m
+        here = (req.start_location.lat, req.start_location.lng) if req.start_location else None
         stops: list[Stop] = []
+        lunch_at: str | None = None
+        km = 0.0
         for p in ordered:
-            stops.append(Stop(time=f"{clock // 60:02d}:{clock % 60:02d}", place=p, duration_min=p.visit_min))
-            clock += p.visit_min + TRAVEL_MIN
-        return stops
+            travel = self.travel(here, (p.lat, p.lng)) if here else None
+            if travel:
+                clock += travel.minutes
+                km += travel.distance_m / 1000
+            stops.append(Stop(time=_hhmm(clock), place=p, duration_min=p.visit_min, travel=travel))
+            clock += p.visit_min
+            here = (p.lat, p.lng)
+            if lunch_at is None and clock >= LUNCH_FROM and p is not ordered[-1]:
+                lunch_at = _hhmm(clock)
+                clock += MEAL_MIN
+        if lunch_at is None and ordered:
+            lunch_at = _hhmm(max(clock, LUNCH_FROM))
+            if clock >= LUNCH_FROM:
+                clock += MEAL_MIN
+        return stops, lunch_at, clock, round(km, 1)
 
     async def _schedule(
         self, req: TripRequest, i: int, ordered: list[Place], used_meals: set[str]
     ) -> DayPlan:
-        stops = self._timed_stops(req, ordered)
+        stops, lunch_time, end, km = self._timed_stops(req, ordered)
         lunch = dinner = None
         if ordered:
             clat = sum(p.lat for p in ordered) / len(ordered)
@@ -285,6 +368,10 @@ class TripPlanner:
             stops=stops,
             lunch=lunch,
             dinner=dinner,
+            lunch_time=lunch_time if lunch else None,
+            dinner_time=_hhmm(max(DINNER_AT, end + 30)) if dinner else None,
+            end_time=_hhmm(end) if ordered else None,
+            total_km=km,
         )
 
     async def _polish(self, it: Itinerary, req: TripRequest) -> Itinerary:
@@ -316,11 +403,20 @@ class TripPlanner:
             order = e.order if sorted(e.order) == sorted(ids) else ids  # reject invented/missing ids
             places = {s.place.id: s.place for s in d.stops}
             note_map = {n.place_id: n.note for n in e.notes if n.place_id in places}
-            stops = [
-                s.model_copy(update={"note": note_map.get(s.place.id, "")[:300]})
-                for s in self._timed_stops(req, [places[i] for i in order])
-            ]
-            new_days.append(d.model_copy(update={"stops": stops, "area": e.area_name[:60] or d.area}))
+            timed, lunch_time, end, km = self._timed_stops(req, [places[i] for i in order])
+            stops = [s.model_copy(update={"note": note_map.get(s.place.id, "")[:300]}) for s in timed]
+            new_days.append(
+                d.model_copy(
+                    update={
+                        "stops": stops,
+                        "area": e.area_name[:60] or d.area,
+                        "lunch_time": lunch_time if d.lunch else None,
+                        "dinner_time": _hhmm(max(DINNER_AT, end + 30)) if d.dinner else None,
+                        "end_time": _hhmm(end),
+                        "total_km": km,
+                    }
+                )
+            )
         return Itinerary(
             days=new_days, notes=it.notes + [t[:200] for t in edit.tips[:4]], generated_by="gemini"
         )

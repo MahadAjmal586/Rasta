@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -13,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApiError, api } from '../../src/api/client';
-import { Banner, Label, Muted, Row } from '../../src/components/ui';
+import { Banner, Button, Label, Muted, Row } from '../../src/components/ui';
 import { useMyLocation } from '../../src/hooks/useData';
 import { colors, radius, space } from '../../src/theme';
 
@@ -36,6 +37,44 @@ const TOOL_LABEL: Record<string, string> = {
   plan_trip: 'trip planner',
 };
 
+/** The assistant writes light Markdown: **bold** and "- " / "* " / "1. " lists. Render those; show the rest as text. */
+function Rich({ text }: { text: string }) {
+  const inline = (s: string, key: string): ReactNode[] =>
+    s.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+      part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+        <Text key={`${key}-${i}`} style={{ fontWeight: '700' }}>
+          {part.slice(2, -2)}
+        </Text>
+      ) : (
+        part.replace(/(^|\s)\*(\S[^*]*\S|\S)\*(?=\s|$)/g, '$1$2')
+      ),
+    );
+  const lines = text.replace(/\n{3,}/g, '\n\n').split('\n');
+  return (
+    <View style={{ gap: 4 }}>
+      {lines.map((raw, i) => {
+        const line = raw.trimEnd();
+        if (!line.trim()) return <View key={i} style={{ height: 4 }} />;
+        const bullet = line.match(/^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/);
+        if (bullet) {
+          return (
+            <View key={i} style={styles.li}>
+              <Text style={styles.liMark}>{bullet[1] ? `${bullet[1]}.` : '•'}</Text>
+              <Text style={styles.botText}>{inline(bullet[2], String(i))}</Text>
+            </View>
+          );
+        }
+        const heading = line.match(/^#{1,4}\s+(.*)$/);
+        return (
+          <Text key={i} style={[styles.botText, heading && { fontWeight: '800' }]}>
+            {inline(heading ? heading[1] : line, String(i))}
+          </Text>
+        );
+      })}
+    </View>
+  );
+}
+
 export default function AskScreen() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -43,13 +82,10 @@ export default function AskScreen() {
   const [error, setError] = useState<string | null>(null);
   const { location } = useMyLocation();
   const list = useRef<FlatList<Msg>>(null);
+  const params = useLocalSearchParams<{ q?: string }>();
+  const lastQ = useRef<string | null>(null);
 
-  const send = async (text: string) => {
-    const t = text.trim();
-    if (!t || busy) return;
-    const next = [...messages, { role: 'user' as const, text: t }];
-    setMessages(next);
-    setInput('');
+  const ask = async (next: Msg[]) => {
     setBusy(true);
     setError(null);
     try {
@@ -61,7 +97,7 @@ export default function AskScreen() {
     } catch (e) {
       setError(
         e instanceof ApiError && e.code === 'not_configured'
-          ? 'The assistant needs GEMINI_API_KEY on the server.'
+          ? 'The assistant isn’t set up on the server yet (it needs a Gemini API key).'
           : e instanceof Error
             ? e.message
             : 'Something went wrong',
@@ -72,13 +108,44 @@ export default function AskScreen() {
     }
   };
 
+  const send = (text: string) => {
+    const t = text.trim();
+    if (!t || busy) return;
+    const next = [...messages, { role: 'user' as const, text: t }];
+    setMessages(next);
+    setInput('');
+    void ask(next);
+  };
+
+  // A question typed in the map search ("Ask Raasta: …") arrives as ?q=
+  useEffect(() => {
+    if (params.q && params.q !== lastQ.current) {
+      lastQ.current = params.q;
+      send(params.q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.q]);
+
   const canSend = !busy && !!input.trim();
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.paper }}>
       <View style={styles.head}>
         <Text style={styles.title}>Ask</Text>
-        <Muted style={{ fontSize: 12 }}>English, Urdu or Roman Urdu</Muted>
+        {messages.length ? (
+          <Pressable
+            onPress={() => {
+              setMessages([]);
+              setError(null);
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+          >
+            <Text style={styles.newChat}>New chat</Text>
+          </Pressable>
+        ) : (
+          <Muted style={{ fontSize: 12 }}>English, Urdu or Roman Urdu</Muted>
+        )}
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <FlatList
@@ -114,7 +181,7 @@ export default function AskScreen() {
               </View>
             ) : (
               <View style={styles.bot}>
-                <Text style={{ color: colors.ink, fontSize: 15, lineHeight: 22 }}>{item.text}</Text>
+                <Rich text={item.text} />
                 {item.tools?.length ? (
                   <Text style={styles.tools}>
                     Checked: {[...new Set(item.tools.map((t) => TOOL_LABEL[t] ?? t))].join(', ')}
@@ -131,7 +198,14 @@ export default function AskScreen() {
                   <Muted>Checking routes and alerts…</Muted>
                 </Row>
               ) : null}
-              {error ? <Banner tone="danger">{error}</Banner> : null}
+              {error ? (
+                <View style={{ gap: space(2) }}>
+                  <Banner tone="danger">{error}</Banner>
+                  {messages.at(-1)?.role === 'user' ? (
+                    <Button label="Try again" variant="secondary" onPress={() => void ask(messages)} />
+                  ) : null}
+                </View>
+              ) : null}
             </View>
           }
         />
@@ -198,6 +272,10 @@ const styles = StyleSheet.create({
     paddingLeft: space(3),
   },
   tools: { marginTop: space(1.5), fontSize: 12, color: colors.inkSoft },
+  botText: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 22 },
+  li: { flexDirection: 'row', gap: space(2), paddingLeft: space(1) },
+  liMark: { color: colors.brand, fontSize: 15, lineHeight: 22, fontWeight: '700', minWidth: 14 },
+  newChat: { color: colors.brand, fontWeight: '700', fontSize: 14 },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

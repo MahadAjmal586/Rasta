@@ -45,11 +45,22 @@ class Place(BaseModel):
     visit_min: int = 90
 
 
+class Travel(BaseModel):
+    """How to get to a stop from the previous one (or from the start point)."""
+
+    mode: Literal["walk", "taxi", "transit"]
+    distance_m: int
+    minutes: int
+    summary: str  # e.g. "Walk 600 m" or "Red Line: Faizabad to PIMS (6 stops)"
+    line_ids: list[str] = []
+
+
 class Stop(BaseModel):
     time: str
     place: Place
     duration_min: int
     note: str = ""
+    travel: Travel | None = None
 
 
 class DayPlan(BaseModel):
@@ -59,6 +70,10 @@ class DayPlan(BaseModel):
     stops: list[Stop]
     lunch: Place | None = None
     dinner: Place | None = None
+    lunch_time: str | None = None
+    dinner_time: str | None = None
+    end_time: str | None = None
+    total_km: float = 0
 
 
 class Itinerary(BaseModel):

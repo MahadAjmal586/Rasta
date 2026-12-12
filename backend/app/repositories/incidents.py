@@ -1,11 +1,16 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlmodel import Session, select
 
 from app.core.db import utcnow
 from app.core.errors import NotFoundError
 from app.core.geo import haversine_m
-from app.models.incident import Incident
+from app.models.incident import (
+    CLEAR_DOWNVOTES,
+    STILL_THERE_EXTEND,
+    Incident,
+    IncidentVoter,
+)
 
 SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2}
 DEDUPE_RADIUS_M = 500
@@ -57,7 +62,7 @@ def upsert(session: Session, incoming: Incident) -> tuple[Incident, bool]:
     dup.confidence = min(0.99, max(dup.confidence, incoming.confidence) + 0.15)
     if SEVERITY_RANK.get(incoming.severity, 0) > SEVERITY_RANK.get(dup.severity, 0):
         dup.severity = incoming.severity
-    dup.expires_at = max(dup.expires_at, incoming.expires_at)
+    dup.expires_at = max(_aware(dup.expires_at), _aware(incoming.expires_at))
     if not dup.source_url and incoming.source_url:
         dup.source_url = incoming.source_url
     dup.updated_at = utcnow()
@@ -67,14 +72,54 @@ def upsert(session: Session, incoming: Incident) -> tuple[Incident, bool]:
     return dup, False
 
 
-def vote(session: Session, incident_id: int, *, up: bool) -> Incident:
+def voter_action(session: Session, incident_id: int, voter: str | None) -> str | None:
+    if not voter:
+        return None
+    row = session.get(IncidentVoter, (incident_id, voter))
+    return row.action if row else None
+
+
+def record_voter(session: Session, incident_id: int, voter: str | None, action: str) -> None:
+    if not voter:
+        return
+    row = session.get(IncidentVoter, (incident_id, voter))
+    if row is None:
+        session.add(IncidentVoter(incident_id=incident_id, voter=voter, action=action))
+    else:
+        row.action = action
+        session.add(row)
+    session.commit()
+
+
+def vote(session: Session, incident_id: int, *, up: bool, voter: str | None = None) -> Incident:
+    """Count a "still there" (up) or "cleared" (down) vote. Each voter counts once per incident: voting the same way
+    again changes nothing, voting the other way moves their vote. The person who reported it cannot confirm it.
+    Enough "cleared" votes take the alert down; a "still there" vote keeps it up a while longer."""
     incident = get(session, incident_id)
+    previous = voter_action(session, incident_id, voter)
+    action = "up" if up else "down"
+    if previous == action or (previous == "report" and up):
+        return incident
+    if previous == "up":
+        incident.upvotes = max(0, incident.upvotes - 1)
+    elif previous == "down":
+        incident.downvotes = max(0, incident.downvotes - 1)
+    now = utcnow()
     if up:
         incident.upvotes += 1
+        incident.expires_at = max(_aware(incident.expires_at), now + STILL_THERE_EXTEND)
     else:
         incident.downvotes += 1
-    incident.updated_at = utcnow()
+        if incident.downvotes >= CLEAR_DOWNVOTES and incident.downvotes > incident.upvotes:
+            incident.expires_at = now
+    incident.updated_at = now
     session.add(incident)
     session.commit()
+    record_voter(session, incident_id, voter, action)
     session.refresh(incident)
     return incident
+
+
+def _aware(dt: datetime) -> datetime:
+    """SQLite hands datetimes back without a timezone; they are stored as UTC."""
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)

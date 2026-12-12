@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { API_URL, api } from '../api/client';
-import { colors } from '../theme';
 import type { LatLng, MapLine, MapMarker, Station, TransitLine } from '../types';
 
 const HOUR = 60 * 60 * 1000;
@@ -17,7 +16,7 @@ export function useStations() {
   return useQuery({ queryKey: ['stations'], queryFn: api.stations, staleTime: HOUR });
 }
 
-/** Polylines + station dots for the transit map, filtered by the selected line ids. */
+/** Polylines + station dots for the transit map, filtered by the selected line ids. Dots sit on their line. */
 export function useTransitLayers(selected: Set<string> | null) {
   const lines = useLines();
   const stations = useStations();
@@ -39,17 +38,27 @@ export function useTransitLayers(selected: Set<string> | null) {
                 .map((s) => ({ lat: s.lat, lng: s.lng })),
       }))
       .filter((l) => l.path.length >= 2);
-    const visibleIds = new Set(visible.flatMap((l) => l.station_ids));
-    const lineColor = new Map(visible.map((l) => [l.id, l.color]));
-    const markers: MapMarker[] = (stations.data ?? [])
-      .filter((s) => visibleIds.has(s.id))
-      .map((s) => ({
-        id: `station:${s.id}`,
-        position: { lat: s.lat, lng: s.lng },
-        color: s.line_ids.map((id) => lineColor.get(id)).find(Boolean) ?? colors.brand,
-        title: s.name,
-        kind: 'station' as const,
-      }));
+    // One dot per stop per line, on that line's shape; a shared stop where lines meet shows once.
+    const markers: MapMarker[] = [];
+    const placed = new Map<string, LatLng[]>();
+    for (const l of [...visible].sort((a, b) => Number(b.mode === 'metro') - Number(a.mode === 'metro'))) {
+      l.station_ids.forEach((sid, i) => {
+        const s = byId.get(sid);
+        if (!s) return;
+        const [lat, lng] = l.stop_points?.[i] ?? [s.lat, s.lng];
+        const seen = placed.get(sid) ?? [];
+        if (seen.some((p) => Math.abs(p.lat - lat) < 0.0004 && Math.abs(p.lng - lng) < 0.0004)) return;
+        seen.push({ lat, lng });
+        placed.set(sid, seen);
+        markers.push({
+          id: `station:${sid}:${l.id}`,
+          position: { lat, lng },
+          color: l.color,
+          title: s.name,
+          kind: 'station' as const,
+        });
+      });
+    }
     return {
       lines: lines.data ?? ([] as TransitLine[]),
       stations: stations.data ?? ([] as Station[]),
@@ -59,8 +68,12 @@ export function useTransitLayers(selected: Set<string> | null) {
       error: lines.error ?? stations.error,
       refetch: () => Promise.all([lines.refetch(), stations.refetch()]),
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the query objects change every render; their fields are listed
   }, [lines.data, stations.data, lines.isLoading, stations.isLoading, lines.error, stations.error, selected]);
 }
+
+// One live connection for the whole app, however many components read alerts (web only).
+let alertStream: { es: EventSource; users: number } | null = null;
 
 export function useAlerts(includeUnconfirmed = false) {
   const qc = useQueryClient();
@@ -72,9 +85,20 @@ export function useAlerts(includeUnconfirmed = false) {
   // Web: live updates over Server-Sent Events. Native relies on polling + push notifications.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof EventSource === 'undefined') return;
-    const es = new EventSource(`${API_URL}/alerts/stream`);
-    es.addEventListener('incident', () => qc.invalidateQueries({ queryKey: ['alerts'] }));
-    return () => es.close();
+    if (!alertStream) {
+      const es = new EventSource(`${API_URL}/alerts/stream`);
+      es.addEventListener('incident', () => qc.invalidateQueries({ queryKey: ['alerts'] }));
+      alertStream = { es, users: 0 };
+    }
+    alertStream.users += 1;
+    return () => {
+      if (!alertStream) return;
+      alertStream.users -= 1;
+      if (alertStream.users <= 0) {
+        alertStream.es.close();
+        alertStream = null;
+      }
+    };
   }, [qc]);
   return query;
 }

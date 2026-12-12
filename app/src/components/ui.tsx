@@ -35,8 +35,20 @@ export function H2({ children, style }: { children: ReactNode; style?: StyleProp
   return <Text style={[type.h2, style]}>{children}</Text>;
 }
 
-export function Muted({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
-  return <Text style={[type.small, style]}>{children}</Text>;
+export function Muted({
+  children,
+  style,
+  numberOfLines,
+}: {
+  children: ReactNode;
+  style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
+}) {
+  return (
+    <Text style={[type.small, style]} numberOfLines={numberOfLines}>
+      {children}
+    </Text>
+  );
 }
 
 /** Uppercase section label: "INTERESTS", "BEST JOURNEY". */
@@ -54,12 +66,61 @@ export function ScreenHead({ title, aside }: { title: string; aside?: ReactNode 
   );
 }
 
-/** Square line marker like station signage: "R" on red; feeder buses show "E". */
-export function Bullet({ line, size = 18 }: { line: Pick<TransitLine, 'name' | 'color' | 'mode'>; size?: number }) {
-  const letter = line.mode === 'metro' ? line.name.trim()[0]?.toUpperCase() : 'E';
+/** Square line marker like station signage: "R" on red. Pass the letter from lib/lines (G for Green, F for feeders). */
+export function Bullet({
+  line,
+  size = 18,
+  letter,
+}: {
+  line: Pick<TransitLine, 'name' | 'color' | 'mode'>;
+  size?: number;
+  letter?: string;
+}) {
+  const shown = letter ?? (line.mode === 'metro' ? line.name.trim()[0]?.toUpperCase() : 'E');
   return (
     <View style={[styles.bullet, { width: size, height: size, backgroundColor: line.color }]}>
-      <Text style={{ color: '#fff', fontSize: size * 0.6, fontWeight: '800' }}>{letter}</Text>
+      <Text style={{ color: '#fff', fontSize: size * 0.6, fontWeight: '800' }}>{shown}</Text>
+    </View>
+  );
+}
+
+/** Panel over the bottom of the map: a grab bar that folds it down to its first rows, then the content. */
+export function Sheet({
+  children,
+  accent,
+  collapsed,
+  onToggle,
+  maxHeight,
+  style,
+}: {
+  children: ReactNode;
+  accent?: string;
+  collapsed?: boolean;
+  onToggle?: () => void;
+  maxHeight?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View
+      style={[
+        styles.sheet,
+        accent ? { borderTopColor: accent, borderTopWidth: 5 } : null,
+        maxHeight ? { maxHeight } : null,
+        style,
+      ]}
+    >
+      {onToggle ? (
+        <Pressable
+          onPress={onToggle}
+          style={styles.grab}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={collapsed ? 'Show more' : 'Show less'}
+        >
+          <View style={styles.grabBar} />
+        </Pressable>
+      ) : null}
+      {children}
     </View>
   );
 }
@@ -226,6 +287,17 @@ const styles = StyleSheet.create({
     paddingBottom: space(2),
   },
   bullet: { borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
+  sheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.rule,
+  },
+  grab: { alignItems: 'center', paddingTop: space(2), paddingBottom: space(1) },
+  grabBar: { width: 36, height: 4, borderRadius: 2, backgroundColor: colors.rule },
   seg: {
     flexDirection: 'row',
     borderWidth: 1,

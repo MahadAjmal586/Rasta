@@ -30,7 +30,10 @@ class TransitLine(BaseModel):
     stops_source: str | None = None
     note: str | None = None
     station_ids: list[str]
+    short_name: str = ""  # what riders call it: "Red Line", "Orange O-4", "FR-8A"
     path: list[tuple[float, float]] = []  # (lat, lng) road-following shape; empty = straight between stops
+    # Where each of station_ids sits on this line's shape (lat, lng), for drawing the stop dots on the line.
+    stop_points: list[tuple[float, float]] = []
     path_source: str | None = None
 
 

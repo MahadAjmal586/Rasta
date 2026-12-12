@@ -42,30 +42,83 @@ class ChatModel(Protocol):
     async def step(self, history: list[Any], tools: list[Callable[..., Any]], system: str) -> StepResult: ...
 
 
+def _retryable(exc: Exception) -> bool:
+    """Rate limits, overload and dropped connections are worth another try (or another model)."""
+    text = str(exc)
+    return any(
+        k in text
+        for k in (
+            "429",
+            "RESOURCE_EXHAUSTED",
+            "503",
+            "UNAVAILABLE",
+            "500",
+            "INTERNAL",
+            "overloaded",
+            "connection",
+            "Connection",
+            "timed out",
+            "404",
+            "NOT_FOUND",
+        )
+    )
+
+
 class GeminiLLM:
-    def __init__(self, api_key: str, model: str, client: Any = None):
+    def __init__(self, api_key: str, model: str, client: Any = None, fallback_model: str = ""):
         from google import genai
+        from google.genai import types
+
+        from app.core.http import outbound_proxy
 
         self.model = model
-        self.client = client or genai.Client(api_key=api_key)
+        self.models = [m for m in dict.fromkeys([model, fallback_model]) if m]
+        proxy = outbound_proxy()
+        http_options = (
+            types.HttpOptions(client_args={"proxy": proxy}, async_client_args={"proxy": proxy})
+            if proxy
+            else None
+        )
+        self.client = client or genai.Client(api_key=api_key, http_options=http_options)
         self._decl_cache: dict[int, Any] = {}
+
+    async def _generate(self, contents: Any, config: Any) -> Any:
+        """Call the configured model; on a rate limit, overload or network blip wait a moment and fall back to the
+        next model (each model has its own free-tier quota)."""
+        import asyncio
+
+        last: Exception | None = None
+        for i, model in enumerate(self.models):
+            for attempt in range(2):
+                try:
+                    return await self.client.aio.models.generate_content(
+                        model=model, contents=contents, config=config
+                    )
+                except Exception as exc:  # SDK raises several error types
+                    last = exc
+                    if not _retryable(exc):
+                        raise UpstreamError("gemini", str(exc)[:200]) from exc
+                    log.warning(
+                        "gemini.retry model=%s attempt=%d error=%s", model, attempt + 1, str(exc)[:120]
+                    )
+                    if attempt == 0 and i == 0:
+                        await asyncio.sleep(1.5)
+                    else:
+                        break
+        raise UpstreamError("gemini", str(last)[:200]) from last
 
     async def generate_json(self, prompt: str, schema: type[T], system: str | None = None) -> T:
         from google.genai import types
 
-        try:
-            resp = await self.client.aio.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=system,
-                    response_mime_type="application/json",
-                    response_schema=schema,
-                    temperature=0.1,
-                ),
-            )
-        except Exception as exc:  # SDK raises several error types
-            raise UpstreamError("gemini", str(exc)[:200]) from exc
+        resp = await self._generate(
+            prompt,
+            types.GenerateContentConfig(
+                system_instruction=system,
+                response_mime_type="application/json",
+                response_schema=schema,
+                temperature=0.1,
+            ),
+        )
         if isinstance(resp.parsed, schema):
             return resp.parsed
         try:
@@ -114,12 +167,7 @@ class GeminiLLM:
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             temperature=0.3,
         )
-        try:
-            resp = await self.client.aio.models.generate_content(
-                model=self.model, contents=history, config=config
-            )
-        except Exception as exc:
-            raise UpstreamError("gemini", str(exc)[:200]) from exc
+        resp = await self._generate(history, config)
         if not resp.candidates or resp.candidates[0].content is None:
             return StepResult(text="Sorry, I couldn't produce an answer. Please rephrase.")
         content = resp.candidates[0].content
@@ -136,4 +184,4 @@ def get_llm() -> GeminiLLM | None:
     if not s.gemini_api_key:
         log.info("llm.disabled reason=no_gemini_api_key")
         return None
-    return GeminiLLM(s.gemini_api_key, s.gemini_model)
+    return GeminiLLM(s.gemini_api_key, s.gemini_model, fallback_model=s.gemini_fallback_model)
