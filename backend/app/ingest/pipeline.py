@@ -118,6 +118,11 @@ def get_pipeline() -> IngestPipeline:
     sources: list[IncidentSource] = [RssNewsSource(s.rss_feeds)]
     if s.ig_access_token and s.ig_user_id and s.ig_handles:
         sources.append(InstagramOfficialSource(s.ig_access_token, s.ig_user_id, s.ig_handles))
+    # Planned: WhatsApp alerts. Raasta will publish a WhatsApp number; tapping it in the app opens a chat
+    # with the Raasta bot. A scraper/reader on that number will collect the updates people send in
+    # (closures, accidents, protests) and feed them through this pipeline as source="whatsapp", at the
+    # lower WhatsApp confidence in SOURCE_CONFIDENCE so they stay unconfirmed until votes or a second
+    # source back them up. It reads only what users deliberately send to our number: no private groups.
     return IngestPipeline(
         sources=sources,
         extractor=Extractor(geocoder, get_llm()),

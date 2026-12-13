@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     # production use; the public demo servers below are rate-limited and best-effort.
     osrm_url: str = "https://router.project-osrm.org"
     nominatim_url: str = "https://nominatim.openstreetmap.org"
+    # Photon: OSM search built for search-as-you-type (partial words, typos). Nominatim is the fallback.
+    photon_url: str = "https://photon.komoot.io"
     # Nominatim's usage policy requires a descriptive User-Agent. Keep it generic (no personal data).
     maps_user_agent: str = "Raasta-TwinCities-Transit/1.0 (OpenStreetMap-based; non-commercial)"
 

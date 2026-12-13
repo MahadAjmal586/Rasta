@@ -21,10 +21,18 @@ DWELL_MIN = 0.5
 DEFAULT_WAIT_MIN = 5.0
 ALIGHT_MIN = 1.0
 MAX_ACCESS_WALK_M = 1500.0
-MAX_ACCESS_TAXI_M = 5000.0
+MAX_ACCESS_TAXI_M = 10000.0
 TAXI_M_PER_MIN = 300.0  # ~18 km/h in city traffic
 TAXI_PICKUP_MIN = 5.0
+ROAD_FACTOR = 1.3  # roads are longer than the straight line a taxi distance is measured on
+# Lines not confirmed by the operator are still used when nothing else gets you there, at this extra cost.
+UNVERIFIED_PENALTY_MIN = 8.0
+# A bus trip that is mostly taxi rides at both ends is worse than a taxi all the way.
+MOSTLY_TAXI_SHARE = 0.6
+# Taxi minutes count extra when choosing a route (they cost far more than a bus fare); shown minutes stay real.
+TAXI_COST_WEIGHT = 2.0
 TRANSFER_WALK_M = 800.0
+MIN_WALK_LEG_M = 30.0  # shorter walks are not shown as a step
 STOP_SNAP_SLACK_M = (
     60.0  # when placing stops on a line's shape, prefer the earliest point this close to the best
 )
@@ -62,8 +70,13 @@ def _walk_min(m: float) -> float:
     return m / WALK_M_PER_MIN
 
 
+def _access_cost(mode: str, m: float) -> float:
+    """What reaching a station costs the route search: real minutes, with taxi time weighted."""
+    return _access_min(mode, m) * (TAXI_COST_WEIGHT if mode == "taxi" else 1)
+
+
 def _access_min(mode: str, m: float) -> float:
-    return m / TAXI_M_PER_MIN + TAXI_PICKUP_MIN if mode == "taxi" else _walk_min(m)
+    return m * ROAD_FACTOR / TAXI_M_PER_MIN + TAXI_PICKUP_MIN if mode == "taxi" else _walk_min(m)
 
 
 def _polyline_m(pts: list[LatLng]) -> float:
@@ -224,12 +237,23 @@ class TransitNetwork:
                     out.append(ids[i + 1])
         return out
 
-    def _access(self, lat: float, lng: float) -> tuple[str, list[tuple[Station, float]]]:
-        """Walk to a station if one is close enough, otherwise suggest a short taxi/rickshaw ride."""
-        walk = self.nearest(lat, lng, limit=4, max_m=MAX_ACCESS_WALK_M)
-        if walk:
-            return "walk", walk
-        return "taxi", self.nearest(lat, lng, limit=2, max_m=MAX_ACCESS_TAXI_M)
+    def _routable(self, st: Station) -> bool:
+        """A station some line can actually be boarded at (an unconfirmed line counts, at a penalty)."""
+        return any(len(self.lines[lid].station_ids) > 1 for lid in st.line_ids)
+
+    def _access(self, lat: float, lng: float) -> list[tuple[Station, str, float]]:
+        """Ways to reach the network: walk to any close station, or a taxi/rickshaw to a farther one.
+
+        Both are offered so the search can pick, e.g. a short ride to the Metro over a walk to a stop
+        whose only bus goes the wrong way. Only stations a line can be boarded at count.
+        """
+        near = [
+            (s, m) for s, m in self.nearest(lat, lng, limit=40, max_m=MAX_ACCESS_TAXI_M) if self._routable(s)
+        ]
+        walk = [(s, "walk", m) for s, m in near if m <= MAX_ACCESS_WALK_M][:4]
+        # A taxi only to stations too far to walk to: nobody takes a rickshaw to a stop 800 m away.
+        taxi = [(s, "taxi", m) for s, m in near if m > MAX_ACCESS_WALK_M][:4]
+        return walk + taxi
 
     def hop(self, line_id: str, a: Station, b: Station) -> tuple[float, list[LatLng]]:
         """Distance and shape of the ride between two consecutive stops: along the road when known."""
@@ -250,23 +274,14 @@ class TransitNetwork:
     ) -> Journey:
         avoid = avoid or []
         direct_m = haversine_m(o_lat, o_lng, d_lat, d_lng)
-        start_mode, starts = self._access(o_lat, o_lng)
-        end_mode, end_list = self._access(d_lat, d_lng)
-        if not starts or not end_list:
-            if direct_m <= MAX_ACCESS_WALK_M * 1.5:
-                return self._walk_only(direct_m)
-            which = "start" if not starts else "destination"
-            raise NotFoundError(f"No metro/bus station within 5 km of your {which}", code="no_station_nearby")
-        ends = {s.id: d for s, d in end_list}
-        access_warnings = []
-        if start_mode == "taxi":
-            access_warnings.append(
-                "No station within walking distance of your start: take a taxi/rickshaw first"
-            )
-        if end_mode == "taxi":
-            access_warnings.append(
-                "No station within walking distance of your destination: take a taxi/rickshaw"
-            )
+        if direct_m <= MAX_ACCESS_WALK_M * 0.5:
+            return self._walk_only(direct_m, ["It's close enough to walk"])
+        starts = self._access(o_lat, o_lng)
+        ends: dict[str, tuple[str, float]] = {}
+        for s, mode, m in self._access(d_lat, d_lng):
+            ends[s.id] = (mode, m)
+        if not starts or not ends:
+            return self._no_transit(direct_m)
 
         ORIGIN, END = ("__origin__", None), ("__end__", None)
         dist: dict[tuple, float] = {ORIGIN: 0.0}
@@ -281,8 +296,8 @@ class TransitNetwork:
                 parent[state] = (prev, edge)
                 heapq.heappush(heap, (cost, next(counter), state))
 
-        for s, d in starts:
-            push((s.id, None), _access_min(start_mode, d), ORIGIN, {"kind": start_mode, "m": d})
+        for s, mode, d in starts:
+            push((s.id, None), _access_cost(mode, d), ORIGIN, {"kind": mode, "m": d})
 
         while heap:
             cost, _, state = heapq.heappop(heap)
@@ -295,19 +310,17 @@ class TransitNetwork:
             if line_id is None:
                 for lid in st.line_ids:
                     line = self.lines[lid]
-                    if not line.verified:  # endpoint-only/unconfirmed lines are shown on the map, not routed
+                    if len(line.station_ids) < 2:
                         continue
                     wait = (line.headway_min / 2) if line.headway_min else DEFAULT_WAIT_MIN
+                    if not line.verified:
+                        wait += UNVERIFIED_PENALTY_MIN
                     push((sid, lid), cost + wait, state, {"kind": "board"})
                 for other, m in self._transfers[sid]:
                     push((other, None), cost + _walk_min(m), state, {"kind": "walk", "m": m})
                 if sid in ends:
-                    push(
-                        END,
-                        cost + _access_min(end_mode, ends[sid]),
-                        state,
-                        {"kind": end_mode, "m": ends[sid]},
-                    )
+                    mode, m = ends[sid]
+                    push(END, cost + _access_cost(mode, m), state, {"kind": mode, "m": m})
             else:
                 line = self.lines[line_id]
                 for nxt in self._neighbors(line, sid):
@@ -324,18 +337,12 @@ class TransitNetwork:
                     )
                 push((sid, None), cost + ALIGHT_MIN, state, {"kind": "alight"})
 
-        warnings = access_warnings + [
+        warnings = [
             f"Avoiding blocked section near {a.label or 'an incident'}" for a in blocked_hits.values()
         ]
         if END not in dist:
-            if direct_m <= MAX_ACCESS_WALK_M * 1.5:
-                return self._walk_only(direct_m, warnings)
-            raise NotFoundError("No transit route found between these points", code="no_route")
+            return self._no_transit(direct_m, warnings)
 
-        if _walk_min(direct_m) <= dist[END]:
-            return self._walk_only(direct_m, [*warnings, "Walking is faster than taking transit here"])
-
-        # reconstruct
         path: list[tuple[tuple, dict]] = []
         cur = END
         while cur != ORIGIN:
@@ -343,7 +350,64 @@ class TransitNetwork:
             path.append((cur, edge))
             cur = prev
         path.reverse()
-        return self._build_journey(path, dist[END], warnings)
+        # Real travel time: take back the taxi weighting and the unconfirmed-line penalty the search added.
+        real = dist[END]
+        for state, edge in path:
+            if edge["kind"] == "taxi":
+                real -= _access_cost("taxi", edge["m"]) - _access_min("taxi", edge["m"])
+            elif edge["kind"] == "board" and not self.lines[state[1]].verified:
+                real -= UNVERIFIED_PENALTY_MIN
+
+        if _walk_min(direct_m) <= real:
+            return self._walk_only(direct_m, [*warnings, "Walking is faster than taking transit here"])
+
+        taxi_m = sum(edge["m"] for _, edge in path if edge["kind"] == "taxi")
+        if taxi_m >= MOSTLY_TAXI_SHARE * direct_m:
+            return self._taxi_only(
+                direct_m,
+                [
+                    *warnings,
+                    "The bus only covers a small part of this trip, so a taxi all the way is simpler",
+                ],
+            )
+        kinds = [edge["kind"] for _, edge in path]
+        if kinds[0] == "taxi":
+            warnings.append(
+                "No useful stop within walking distance of your start: take a taxi or rickshaw first"
+            )
+        if kinds[-1] == "taxi":
+            warnings.append(
+                "No stop within walking distance of your destination: take a taxi or rickshaw at the end"
+            )
+        boarded = {state[1] for state, edge in path if edge["kind"] == "board"}
+        for lid in sorted(boarded):
+            line = self.lines[lid]
+            if not line.verified:
+                warnings.append(f"{line.name} is not confirmed by the operator yet: check before you travel")
+        return self._build_journey(path, real, warnings)
+
+    def _no_transit(self, direct_m: float, warnings: list[str] | None = None) -> Journey:
+        """No bus connects these places: still answer, with a walk if it's near, otherwise a taxi."""
+        warnings = list(warnings or [])
+        if direct_m <= MAX_ACCESS_WALK_M * 1.5:
+            return self._walk_only(direct_m, [*warnings, "No bus goes this way, but it's walkable"])
+        return self._taxi_only(
+            direct_m,
+            [
+                *warnings,
+                "No metro or bus route connects these places. Take a taxi or rickshaw (Careem, InDrive, Yango)",
+            ],
+        )
+
+    def _taxi_only(self, direct_m: float, warnings: list[str]) -> Journey:
+        leg = Leg(
+            type="taxi",
+            from_name="Start",
+            to_name="Destination",
+            distance_m=round(direct_m * ROAD_FACTOR),
+            minutes=round(_access_min("taxi", direct_m), 1),
+        )
+        return Journey(legs=[leg], total_minutes=leg.minutes, transfers=0, warnings=warnings)
 
     def _walk_only(self, m: float, warnings: list[str] | None = None) -> Journey:
         leg = Leg(
@@ -364,13 +428,15 @@ class TransitNetwork:
             kind = edge["kind"]
             here = self.stations.get(sid) if sid not in ("__end__",) else None
             name = here.name if here else "Destination"
-            if kind in ("walk", "taxi"):
+            if kind == "walk" and edge["m"] < MIN_WALK_LEG_M:
+                pass  # already at the station: no "walk 0 m" step
+            elif kind in ("walk", "taxi"):
                 legs.append(
                     Leg(
                         type=kind,
                         from_name=prev_name,
                         to_name=name,
-                        distance_m=round(edge["m"]),
+                        distance_m=round(edge["m"] * (ROAD_FACTOR if kind == "taxi" else 1)),
                         minutes=round(_access_min(kind, edge["m"]), 1),
                     )
                 )

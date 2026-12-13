@@ -1,4 +1,4 @@
-"""Keyless OpenStreetMap maps backend: OSRM (routing) and Nominatim (geocoding + place search).
+"""Keyless OpenStreetMap maps backend: OSRM (routing), Photon (search as you type) and Nominatim (geocoding).
 
 Place results are dicts with displayName / location / formattedAddress / rating keys, consumed by the
 trip planner, geocoder and agent tools.
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import time
 from functools import lru_cache
 from typing import Any
@@ -29,6 +30,43 @@ log = logging.getLogger(__name__)
 
 CACHE_TTL_S = 60
 _M_PER_DEG_LAT = 111_320.0
+CITY_CENTRE = LatLng(lat=33.66, lng=73.05)  # between Islamabad and Rawalpindi: the default search bias
+
+# Islamabad sectors are typed every way: "f8", "F 8", "g11/2". OSM spells them "F-8", "G-11/2".
+_SECTOR = re.compile(r"\b([a-iA-I])\s*-?\s*(\d{1,2})(?:\s*/\s*(\d))?\b")
+# What people call places versus what OSM calls them.
+_ALIASES = {
+    "pc hotel": "Pearl Continental",
+    "pc rawalpindi": "Pearl Continental",
+    "pindi stadium": "Rawalpindi Cricket Stadium",
+    "pindi cricket stadium": "Rawalpindi Cricket Stadium",
+    "katchery": "Kachehri",
+    "kutchery": "Kachehri",
+    "kachery": "Kachehri",
+    "airport": "Islamabad International Airport",
+    "new airport": "Islamabad International Airport",
+    "isb airport": "Islamabad International Airport",
+    "secretariat": "Pak Secretariat",
+    "jinnah super": "Jinnah Super Market",
+    "super market": "Super Market",
+    "pims hospital": "Pakistan Institute of Medical Sciences",
+    "daewoo": "Daewoo Express Terminal",
+}
+# Photon types that are never what someone searching for a destination means.
+_SKIP_TYPES = {"construction", "proposed", "disused", "abandoned"}
+
+
+def normalize_query(q: str) -> str:
+    """Tidy a typed query: sector names in OSM's spelling, common nicknames replaced."""
+    q = " ".join(q.split())
+    for nick, real in _ALIASES.items():
+        q = re.sub(rf"\b{re.escape(nick)}\b", real, q, flags=re.IGNORECASE)
+
+    def sector(m: re.Match) -> str:
+        sub = f"/{m.group(3)}" if m.group(3) else ""
+        return f"{m.group(1).upper()}-{m.group(2)}{sub}"
+
+    return _SECTOR.sub(sector, q)
 
 
 class RouteOption(BaseModel):
@@ -53,6 +91,7 @@ class OsmMaps:
         s = get_settings()
         self.osrm_url = s.osrm_url.rstrip("/")
         self.nominatim_url = s.nominatim_url.rstrip("/")
+        self.photon_url = s.photon_url.rstrip("/")
         self.client = client or async_client(timeout=12, headers={"User-Agent": s.maps_user_agent})
         self._cache: dict[str, tuple[float, Any]] = {}
 
@@ -175,15 +214,100 @@ class OsmMaps:
         viewbox, bounded = self._viewbox(bias, radius_m)
         return await self._search(query, viewbox, bounded, max_results)
 
+    async def _photon(self, query: str, bias: LatLng | None, limit: int) -> list[dict]:
+        """Photon search inside the twin cities, nearest-first around the user (or the city centre)."""
+        s, w, n, e = TWIN_CITIES_BBOX
+        at = bias or CITY_CENTRE
+        data = await self._get(
+            "osm_places",
+            f"{self.photon_url}/api/",
+            {
+                "q": query,
+                "limit": str(limit),
+                "lat": f"{at.lat:.5f}",
+                "lon": f"{at.lng:.5f}",
+                "bbox": f"{w},{s},{e},{n}",
+                "lang": "en",
+            },
+        )
+        out: list[dict] = []
+        for f in (data or {}).get("features", []):
+            props = f.get("properties") or {}
+            try:
+                lng, lat = f["geometry"]["coordinates"][:2]
+            except (KeyError, TypeError, ValueError):
+                continue
+            name = props.get("name")
+            if not name or not in_service_area(lat, lng) or props.get("osm_value") in _SKIP_TYPES:
+                continue
+            # A short address people recognise: street, sector/area, city. Not the whole admin chain.
+            where = [props.get(k) for k in ("street", "district", "locality", "city")]
+            ctx = []
+            for part in where:
+                if part and part != name and part not in ctx:
+                    ctx.append(part)
+            out.append({"name": name, "lat": lat, "lng": lng, "context": ", ".join(ctx[:3])})
+        return out
+
     async def autocomplete(self, text: str, bias: LatLng | None = None) -> list[dict]:
-        viewbox, bounded = self._viewbox(bias, 30000)
-        rows = await self._search(text, viewbox, bounded, 6)
-        out = []
+        """Places as the user types. Photon handles partial words and typos; Nominatim covers when it's down."""
+        from app.services.place_index import get_place_index  # local import: the index loads data files
+
+        index = get_place_index()
+        query = normalize_query(text)
+        local = index.search(text) or index.search(query)
+        strong = [
+            {"name": p.name, "lat": p.lat, "lng": p.lng, "context": p.detail} for p, sc in local if sc >= 0.97
+        ]
+        weak = [
+            {"name": p.name, "lat": p.lat, "lng": p.lng, "context": p.detail} for p, sc in local if sc < 0.97
+        ]
+
+        rows: list[dict] = []
+        try:
+            rows = await self._photon(query, bias, 10)
+        except UpstreamError as exc:
+            log.warning("photon failed, using nominatim: %s", exc)
+        if not rows:
+            # Nominatim only matches whole, correctly spelled words: repair the query first.
+            fixed = index.repair(query)
+            viewbox, bounded = self._viewbox(bias, 30000)
+            try:
+                found = await self._search(fixed, viewbox, bounded, 8)
+            except UpstreamError as exc:
+                log.warning("nominatim failed too: %s", exc)
+                found = []
+            for r in found:
+                loc = r["location"]
+                full = r["formattedAddress"] or ""
+                rows.append(
+                    {
+                        "name": r["displayName"]["text"],
+                        "lat": loc["latitude"],
+                        "lng": loc["longitude"],
+                        "context": ", ".join(p.strip() for p in full.split(",")[1:4]),
+                    }
+                )
+        rows = strong + rows + (weak if not rows else [])
+        out: list[dict] = []
+        kept: list[dict] = []
         for r in rows:
-            loc = r["location"]
+            # OSM often has the same place twice (a point and a building): keep one per name and spot.
+            first = r["name"].lower().split()[0]
+            if any(
+                (k["name"].lower() == r["name"].lower() or k["name"].lower().split()[0] == first)
+                and abs(k["lat"] - r["lat"]) < 0.002
+                and abs(k["lng"] - r["lng"]) < 0.002
+                for k in kept
+            ):
+                continue
+            kept.append(r)
             # Encode coordinates in the id so place_location needs no second request.
-            pid = f"geo:{loc['latitude']:.6f},{loc['longitude']:.6f}"
-            out.append({"place_id": pid, "text": r["formattedAddress"] or r["displayName"]["text"]})
+            pid = f"geo:{r['lat']:.6f},{r['lng']:.6f}"
+            text_out = f"{r['name']}, {r['context']}" if r["context"] else r["name"]
+            out.append({"place_id": pid, "text": text_out})
+            if len(out) == 6:
+                break
         return out
 
     async def place_location(self, place_id: str) -> dict:

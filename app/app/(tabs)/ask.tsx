@@ -75,12 +75,16 @@ function Rich({ text }: { text: string }) {
   );
 }
 
+// "near me", "nearest", "from here", Urdu/Roman Urdu "yahan", "mere paas", "qareeb", "nazdeek", "kahan se"
+const NEEDS_HERE =
+  /\b(near|nearest|nearby|closest|around me|from here|my location|where am i|yahan|yaha|idhar|mere pass|mere paas|qareeb|qarib|nazdeek|nazdik|mujhe|main kahan)\b|قریب|نزدیک|یہاں/i;
+
 export default function AskScreen() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { location } = useMyLocation();
+  const { location, request } = useMyLocation();
   const list = useRef<FlatList<Msg>>(null);
   const params = useLocalSearchParams<{ q?: string }>();
   const lastQ = useRef<string | null>(null);
@@ -89,9 +93,14 @@ export default function AskScreen() {
     setBusy(true);
     setError(null);
     try {
+      // A question about "here" needs a position: get one (asking permission once), but don't wait long.
+      let here = location;
+      if (!here && NEEDS_HERE.test(next[next.length - 1]?.text ?? '')) {
+        here = await Promise.race([request(), new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
+      }
       const res = await api.chat(
         next.map(({ role, text: body }) => ({ role, text: body })),
-        location ?? undefined,
+        here ?? undefined,
       );
       setMessages([...next, { role: 'assistant', text: res.answer, tools: res.tools }]);
     } catch (e) {

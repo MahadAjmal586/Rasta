@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
 import { API_URL, api } from '../api/client';
@@ -103,26 +103,96 @@ export function useAlerts(includeUnconfirmed = false) {
   return query;
 }
 
-export function useMyLocation() {
-  const [location, setLocation] = useState<LatLng | null>(null);
-  const [denied, setDenied] = useState(false);
-  const request = useCallback(async (): Promise<LatLng | null> => {
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setDenied(true);
-        return null;
-      }
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      setLocation(here);
-      return here;
-    } catch {
-      setDenied(true);
+// ---- Location ---------------------------------------------------------------
+// One shared, live position for the whole app: every screen sees the same fix, and it keeps updating while
+// someone is looking at it (the blue dot follows you), instead of each screen taking a single stale reading.
+type LocState = { location: LatLng | null; accuracy: number | null; denied: boolean };
+let loc: LocState = { location: null, accuracy: null, denied: false };
+const locListeners = new Set<() => void>();
+let watcher: Location.LocationSubscription | null = null;
+let watchStarting = false;
+
+function setLoc(next: Partial<LocState>) {
+  loc = { ...loc, ...next };
+  locListeners.forEach((l) => l());
+}
+
+function fromPos(pos: Location.LocationObject) {
+  setLoc({
+    location: { lat: pos.coords.latitude, lng: pos.coords.longitude },
+    accuracy: pos.coords.accuracy ?? null,
+    denied: false,
+  });
+}
+
+async function startWatch() {
+  if (watcher || watchStarting || !locListeners.size) return;
+  watchStarting = true;
+  try {
+    watcher = await Location.watchPositionAsync(
+      { accuracy: Location.Accuracy.High, distanceInterval: 10, timeInterval: 5000 },
+      fromPos,
+    );
+    if (!locListeners.size) stopWatch(); // everyone left while it was starting
+  } catch {
+    // GPS unavailable: the one-off fix in requestLocation still works
+  } finally {
+    watchStarting = false;
+  }
+}
+
+function stopWatch() {
+  watcher?.remove();
+  watcher = null;
+}
+
+/** Ask for permission (once), make sure location is on, and get an accurate fix. */
+async function requestLocation(): Promise<LatLng | null> {
+  try {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      setLoc({ denied: true });
       return null;
     }
-  }, []);
-  return { location, denied, request };
+    if (Platform.OS === 'android' && !(await Location.hasServicesEnabledAsync().catch(() => true))) {
+      // Shows Android's "turn on location" dialog; ignore a refusal and use whatever we can get.
+      await Location.enableNetworkProviderAsync().catch(() => undefined);
+    }
+    // GPS-level accuracy (Balanced uses Wi-Fi/cell towers and can be 100 m+ off). A recent last-known
+    // fix shows something at once; a fresh GPS fix replaces it, with a timeout so we never hang.
+    const last = await Location.getLastKnownPositionAsync({ maxAge: 60_000, requiredAccuracy: 100 }).catch(
+      () => null,
+    );
+    if (last) fromPos(last);
+    const fresh = await Promise.race([
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
+      new Promise<null>((r) => setTimeout(() => r(null), 15_000)),
+    ]).catch(() => null);
+    if (fresh) fromPos(fresh);
+    void startWatch();
+    return loc.location; // null: GPS off or no fix yet, which is not the same as permission denied
+  } catch {
+    return loc.location;
+  }
+}
+
+function subscribeLoc(listener: () => void) {
+  locListeners.add(listener);
+  // Already allowed? Follow the user without asking again.
+  Location.getForegroundPermissionsAsync()
+    .then((p) => {
+      if (p.status === 'granted') void startWatch();
+    })
+    .catch(() => undefined);
+  return () => {
+    locListeners.delete(listener);
+    if (!locListeners.size) stopWatch();
+  };
+}
+
+export function useMyLocation() {
+  const state = useSyncExternalStore(subscribeLoc, () => loc, () => loc);
+  return { location: state.location, accuracy: state.accuracy, denied: state.denied, request: requestLocation };
 }
 
 export function useHealth() {

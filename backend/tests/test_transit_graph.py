@@ -1,6 +1,5 @@
 import pytest
 
-from app.core.errors import NotFoundError
 from app.models.transit import Station, TransitLine
 from app.services.transit_graph import Avoid, TransitNetwork
 
@@ -50,10 +49,10 @@ def test_short_trip_is_walk_only(net):
     assert [leg.type for leg in j.legs] == ["walk"]
 
 
-def test_no_station_nearby(net):
-    with pytest.raises(NotFoundError) as e:
-        net.journey(33.30, 72.50, 33.64, 73.00)
-    assert e.value.code == "no_station_nearby"
+def test_no_station_nearby_still_answers_with_a_taxi(net):
+    j = net.journey(33.30, 72.50, 33.64, 73.00)
+    assert [leg.type for leg in j.legs] == ["taxi"]
+    assert j.total_minutes > 0 and any("taxi" in w.lower() for w in j.warnings)
 
 
 def test_far_destination_gets_taxi_leg(net):
@@ -64,14 +63,41 @@ def test_far_destination_gets_taxi_leg(net):
 
 
 def test_avoid_blocks_segment(net):
-    with pytest.raises(NotFoundError):
-        net.journey(33.60, 73.00, 33.6409, 73.04, avoid=[Avoid(33.63, 73.00, 300, "A2-A3")])
+    j = net.journey(33.60, 73.00, 33.6409, 73.04, avoid=[Avoid(33.63, 73.00, 300, "A2-A3")])
+    # line a can't pass the block, so it is not ridden through it; the trip is still answered
+    assert not any(leg.line_id == "a" and "A3" in leg.stops for leg in j.legs)
+    assert any("A2-A3" in w for w in j.warnings)
 
 
-def test_unverified_line_not_routed(net):
+def test_unconfirmed_line_is_used_with_a_warning(net):
     net.lines["b"] = net.lines["b"].model_copy(update={"verified": False})
-    with pytest.raises(NotFoundError):
-        net.journey(33.60, 73.00, 33.6409, 73.04)
+    j = net.journey(33.60, 73.00, 33.6409, 73.04)
+    assert [leg.line_id for leg in j.legs if leg.type == "ride"] == ["a", "b"]
+    assert any("not confirmed" in w for w in j.warnings)
+
+
+def test_skips_a_walkable_stop_that_no_bus_can_use():
+    # "dead" is 300 m from the start but only on a one-stop line; the real line is a short taxi away.
+    st = {
+        "dead": Station(id="dead", name="Dead", lat=33.6027, lng=73.00, line_ids=["x"]),
+        "a1": Station(id="a1", name="A1", lat=33.62, lng=73.00, line_ids=["a"]),
+        "a2": Station(id="a2", name="A2", lat=33.70, lng=73.00, line_ids=["a"]),
+    }
+    net = TransitNetwork([line("x", ["dead"]), line("a", ["a1", "a2"])], st)
+    j = net.journey(33.60, 73.00, 33.70, 73.00)
+    assert [leg.line_id for leg in j.legs if leg.type == "ride"] == ["a"]
+    assert j.legs[0].type == "taxi"
+
+
+def test_mostly_taxi_trip_becomes_taxi_all_the_way():
+    # The only line is a 1 km hop far from both ends: riding it means two long taxi rides.
+    st = {
+        "p": Station(id="p", name="P", lat=33.65, lng=73.10, line_ids=["a"]),
+        "q": Station(id="q", name="Q", lat=33.659, lng=73.10, line_ids=["a"]),
+    }
+    net = TransitNetwork([line("a", ["p", "q"])], st)
+    j = net.journey(33.60, 73.05, 33.61, 73.15)
+    assert [leg.type for leg in j.legs] == ["taxi"]
 
 
 def test_real_data_red_line_saddar_to_secretariat():
@@ -102,5 +128,5 @@ def test_ride_follows_line_shape():
     ride = next(leg for leg in net.journey(33.60, 73.00, 33.64, 73.00).legs if leg.type == "ride")
     assert ride.path == bent
     # a blockage on the bend (not on the straight line) blocks the ride
-    with pytest.raises(NotFoundError):
-        net.journey(33.60, 73.00, 33.64, 73.00, avoid=[Avoid(33.62, 73.01, 200, "bend")])
+    j = net.journey(33.60, 73.00, 33.64, 73.00, avoid=[Avoid(33.62, 73.01, 200, "bend")])
+    assert not [leg for leg in j.legs if leg.type == "ride"]

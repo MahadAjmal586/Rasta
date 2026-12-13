@@ -116,6 +116,11 @@ export default function AlertsScreen() {
                   </Banner>
                 ) : null}
 
+                <Banner tone="info" style={styles.inset}>
+                  Coming soon: send road updates to Raasta on WhatsApp, and get alerts from official traffic police
+                  Instagram accounts. Both are not set up yet.
+                </Banner>
+
                 <View style={styles.counts}>
                   {SEVERITIES.map((s) => (
                     <Pressable

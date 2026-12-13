@@ -246,7 +246,9 @@ function JourneyView({
           <Muted style={num}>
             Arrive ~{arriveAt(journey.total_minutes)} ·{' '}
             {rides.length === 0
-              ? 'walk only'
+              ? journey.legs.some((l) => l.type === 'taxi')
+                ? 'no bus this way · taxi or rickshaw'
+                : 'walk only'
               : journey.transfers
                 ? `${journey.transfers} change${journey.transfers > 1 ? 's' : ''}`
                 : 'direct'}
