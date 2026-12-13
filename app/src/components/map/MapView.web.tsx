@@ -1,7 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, TWIN_CITIES } from '../../theme';
 import type { LatLng } from '../../types';
@@ -28,6 +28,14 @@ export default function MapView(props: MapViewProps) {
   );
 }
 
+function hasWebGL2(): boolean {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch {
+    return false;
+  }
+}
+
 const fitKeyOf = (pts?: LatLng[]) => (pts ?? []).map((p) => `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`).join('|');
 
 // -------------------------------------------------------------- MapLibre ----
@@ -50,17 +58,29 @@ function LibreWebMap({ lines = [], markers = [], circles = [], fitTo, padding, o
     handlers.current = { onMarkerPress, onLongPress };
   });
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(() => typeof document !== 'undefined' && !hasWebGL2());
   const fitKey = fitKeyOf(fitTo);
 
   useEffect(() => {
-    if (!container.current) return;
-    const map = new maplibregl.Map({
-      container: container.current,
-      style: OPENFREEMAP_STYLE,
-      center: [TWIN_CITIES.center.lng, TWIN_CITIES.center.lat],
-      zoom: 10.6,
-      attributionControl: { compact: true },
-    });
+    if (!container.current || failed) return;
+    // MapLibre needs WebGL2. Without it (graphics acceleration off, old phones, some remote desktops) the
+    // constructor throws, and an uncaught throw here blanks the whole app, so show a notice in place of the map.
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: container.current,
+        style: OPENFREEMAP_STYLE,
+        center: [TWIN_CITIES.center.lng, TWIN_CITIES.center.lat],
+        zoom: 10.6,
+        attributionControl: { compact: true },
+      });
+    } catch (err) {
+      console.warn('map.unavailable', err);
+      // WebGL2 passed the check above but MapLibre still failed to start: a one-off switch to the notice.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFailed(true);
+      return;
+    }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('load', () => {
       const empty = { type: 'FeatureCollection' as const, features: [] };
@@ -125,6 +145,7 @@ function LibreWebMap({ lines = [], markers = [], circles = [], fitTo, padding, o
       resize.disconnect();
       map.remove();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const data = useMemo(
@@ -180,5 +201,22 @@ function LibreWebMap({ lines = [], markers = [], circles = [], fitTo, padding, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey, ready, padding?.bottom, padding?.top]);
 
+  if (failed) {
+    return (
+      <View style={styles.fallback}>
+        <Text style={styles.fallbackTitle}>The map can’t be shown in this browser</Text>
+        <Text style={styles.fallbackBody}>
+          It needs WebGL2. Turn on hardware acceleration in your browser settings, or try another browser. Search,
+          directions, alerts and Ask still work.
+        </Text>
+      </View>
+    );
+  }
   return <div ref={container} style={{ width: '100%', height: '100%' }} />;
 }
+
+const styles = StyleSheet.create({
+  fallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.paperDeep },
+  fallbackTitle: { color: colors.ink, fontSize: 16, fontWeight: '700', textAlign: 'center', marginBottom: 8 },
+  fallbackBody: { color: colors.inkSoft, fontSize: 14, lineHeight: 20, textAlign: 'center', maxWidth: 360 },
+});
